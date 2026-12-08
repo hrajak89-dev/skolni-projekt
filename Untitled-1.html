@@ -1,0 +1,2051 @@
+
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071326">
+    <title>Návrhy PC sestav z rozhovorů - Školní projekt</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #071326;
+            --surface: rgba(13, 31, 61, .78);
+            --surface-raised: #0d1f3d;
+            --surface-soft: #102344;
+            --line: rgba(56, 189, 248, .25);
+            --text: #f8fafc;
+            --muted: #b6c4d5;
+            --accent: #facc15;
+            --accent-ink: #071326;
+            --warning: #facc15;
+            --accent-purple: #8b5cf6;
+            --accent-cyan: #38bdf8;
+            --shadow: 0 24px 70px rgba(0, 0, 0, .38);
+        }
+
+        * { box-sizing: border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            margin: 0;
+            background:
+                radial-gradient(circle at 75% 30%, #103263 0%, #071326 65%, #040b17 100%);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 15px;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        button, a { font: inherit; }
+        button { color: inherit; }
+        a { color: inherit; text-decoration: none; }
+        button:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+        .shell { width: min(1180px, calc(100% - 48px)); margin: 0 auto; }
+        .navbar-custom { position: sticky; top: 0; z-index: 3; background: rgba(4,11,23,.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56,189,248,.22); }
+        .navbar-custom .navbar-brand { color: var(--accent); }
+        .navbar-custom .nav-link { color: #c6d3e2; white-space: nowrap; }
+        .navbar-custom .nav-link:hover, .navbar-custom .nav-link.active-view { color: var(--accent); }
+        .navbar-custom .navbar-toggler { border-color: var(--line); }
+        .navbar-custom .navbar-toggler:focus { box-shadow: 0 0 0 .2rem rgba(56,189,248,.2); }
+        .view-section { min-height: 65vh; }
+        .team-card { transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease; }
+        .team-card:hover { transform: translateY(-5px); border-color: var(--accent); box-shadow: 0 12px 28px rgba(0,0,0,.45); }
+        #section-home .team-card { color: #f8fafc; }
+        #section-home .team-card .card-title { color: #fff; }
+        #section-home .team-summary { color: #dbeafe; }
+        #section-detail .table-responsive { overflow: auto; border-radius: 8px; background: #f8fafc; }
+        #section-detail .table-custom,
+        #section-detail .table-custom th,
+        #section-detail .table-custom tbody td,
+        #section-detail .table-custom tbody td.detail-parameters,
+        #section-detail .table-custom .detail-model { color: #111827; }
+        #section-detail .table-custom th { border-bottom-color: #cbd5e1; }
+        #section-detail .table-custom tbody td { border-bottom-color: #e2e8f0; }
+        #section-detail .table-custom .btn-outline-info { color: #111827; border-color: #64748b; }
+        #section-detail .table-custom .btn-outline-info:hover { color: #fff; background: #334155; border-color: #334155; }
+        .detail-story p { color: #e2e8f0; }
+        .detail-model { border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: help; text-decoration: underline dotted rgba(250,204,21,.65); text-underline-offset: 3px; }
+        .detail-model:hover, .detail-model:focus-visible { color: var(--accent); }
+        .sample-warning { padding: 12px 14px; border: 1px solid rgba(250,204,21,.4); border-radius: 9px; background: rgba(250,204,21,.08); color: #fde68a; font-size: 13px; }
+
+        .topbar {
+            height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,.07);
+        }
+
+        .brand { display: inline-flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 720; letter-spacing: -.04em; }
+        .brand-mark {
+            width: 34px; height: 34px; display: grid; place-items: center;
+            border-radius: 11px; background: var(--accent); color: var(--accent-ink);
+        }
+        .brand-mark svg { width: 19px; height: 19px; }
+        .brand span:last-child { color: var(--muted); font-weight: 500; }
+        .nav { display: flex; align-items: center; gap: 31px; color: var(--muted); font-size: 13px; }
+        .nav a:hover, .nav a.active { color: var(--text); }
+        .nav a.active { position: relative; }
+        .nav a.active::after { content: ""; height: 2px; position: absolute; bottom: -28px; left: 0; right: 0; background: var(--accent); }
+        .top-actions { display: flex; align-items: center; gap: 13px; }
+        .status { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+        .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px rgba(200,241,105,.65); }
+        .icon-button {
+            width: 38px; height: 38px; padding: 0; display: grid; place-items: center;
+            background: transparent; border: 1px solid var(--line); border-radius: 12px; cursor: pointer;
+        }
+        .icon-button:hover { border-color: var(--muted); }
+        .icon-button svg { width: 17px; height: 17px; }
+
+        main { padding: 53px 0 80px; }
+        .eyebrow { display: flex; align-items: center; gap: 9px; color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .14em; text-transform: uppercase; }
+        .eyebrow-line { display: inline-block; width: 23px; height: 1px; background: currentColor; }
+        .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; margin: 16px 0 34px; }
+        h1 { margin: 0; font-size: clamp(36px, 5vw, 56px); line-height: 1.04; letter-spacing: -.065em; font-weight: 680; }
+        .hero p { margin: 14px 0 0; color: var(--muted); font-size: 14px; }
+        .hero-count { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--line); border-radius: 99px; color: var(--muted); font-size: 12px; white-space: nowrap; }
+        .hero-count strong { color: var(--text); font-weight: 650; }
+
+        .progress-wrap { display: flex; align-items: center; gap: 16px; margin-bottom: 29px; }
+        .progress-track { height: 4px; flex: 1; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
+        .progress-fill { width: 0; height: 100%; background: var(--accent); border-radius: inherit; transition: width .3s ease; }
+        .progress-label { color: var(--muted); font-size: 12px; white-space: nowrap; }
+
+        .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 22px; }
+        .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 0 13px; }
+        .section-heading h2 { margin: 0; font-size: 16px; font-weight: 640; letter-spacing: -.025em; }
+        .section-heading span { color: var(--muted); font-size: 12px; }
+        .component-list { display: grid; gap: 9px; }
+        .component-card {
+            min-height: 86px; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center;
+            gap: 15px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 15px;
+            background: linear-gradient(110deg, rgba(255,255,255,.022), transparent 70%), var(--surface);
+            transition: border-color .2s, transform .2s, background .2s;
+        }
+        .component-card:hover { border-color: #454a3d; transform: translateY(-1px); }
+        .component-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 13px; background: var(--surface-soft); color: var(--accent); }
+        .component-icon svg { width: 21px; height: 21px; }
+        .component-copy { min-width: 0; }
+        .component-copy h3 { margin: 0; font-size: 14px; font-weight: 620; }
+        .component-copy p { margin: 3px 0 0; color: var(--muted); font-size: 12px; }
+        .select-button {
+            display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px;
+            border: 1px solid #3a3e34; border-radius: 10px; background: transparent;
+            color: var(--text); cursor: pointer; font-size: 12px; font-weight: 600; white-space: nowrap;
+            transition: background .2s, border-color .2s, color .2s;
+        }
+        .select-button:hover { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+        .select-button svg { width: 14px; height: 14px; }
+        .component-card.is-selected { border-color: rgba(200,241,105,.38); }
+        .component-card.is-selected .component-icon { background: rgba(200,241,105,.11); }
+        .component-card.is-selected .component-copy p { color: var(--accent); }
+
+        .summary {
+            position: sticky; top: 20px; overflow: hidden; border: 1px solid var(--line);
+            border-radius: 17px; background: var(--surface);
+        }
+        .summary-top { padding: 20px 20px 16px; }
+        .summary-heading { display: flex; justify-content: space-between; align-items: center; }
+        .summary-heading h2 { margin: 0; font-size: 15px; font-weight: 650; }
+        .summary-heading svg { width: 17px; height: 17px; color: var(--muted); }
+        .sum-price { margin: 22px 0 4px; font-size: 30px; font-weight: 670; letter-spacing: -.05em; }
+        .sum-caption { color: var(--muted); font-size: 12px; }
+        .summary-divider { border: 0; border-top: 1px solid var(--line); margin: 0; }
+        .summary-body { padding: 16px 20px 20px; }
+        .summary-body h3 { margin: 0 0 12px; color: var(--muted); font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+        .summary-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; color: #b6baaf; font-size: 12px; }
+        .summary-row span:last-child { color: #73786e; }
+        .compatibility { display: flex; align-items: flex-start; gap: 10px; margin-top: 13px; padding: 12px; border: 1px solid rgba(233,189,115,.17); border-radius: 11px; background: rgba(233,189,115,.055); color: var(--warning); }
+        .compatibility svg { flex: 0 0 auto; width: 16px; height: 16px; margin-top: 1px; }
+        .compatibility p { margin: 0; font-size: 11px; line-height: 1.55; }
+        .summary-actions { padding: 0 20px 20px; }
+        .primary-button {
+            width: 100%; display: flex; justify-content: center; align-items: center; gap: 9px;
+            min-height: 44px; border: 0; border-radius: 11px; background: var(--accent);
+            color: var(--accent-ink); cursor: pointer; font-weight: 700; font-size: 13px;
+            transition: filter .2s, transform .2s;
+        }
+        .primary-button:hover { filter: brightness(1.07); transform: translateY(-1px); }
+        .primary-button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+        .primary-button svg { width: 16px; height: 16px; }
+        .reset-button { display: block; margin: 12px auto 0; padding: 4px 8px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+        .reset-button:hover { color: var(--text); }
+
+        .footer-note { display: flex; justify-content: space-between; gap: 14px; margin-top: 26px; padding: 14px 2px; color: #74796f; font-size: 11px; }
+        .footer-note span { display: inline-flex; align-items: center; gap: 7px; }
+        .footer-note svg { width: 14px; height: 14px; color: var(--accent); }
+
+        dialog {
+            width: min(440px, calc(100% - 32px)); padding: 0; border: 1px solid #3a3e34;
+            border-radius: 19px; background: var(--surface-raised); color: var(--text); box-shadow: var(--shadow);
+        }
+        dialog::backdrop { background: rgba(5, 6, 5, .76); backdrop-filter: blur(5px); }
+        .dialog-inner { position: relative; padding: 30px; text-align: center; }
+        .dialog-close { position: absolute; top: 14px; right: 14px; }
+        .catalog-dialog { width: min(760px, calc(100% - 32px)); max-height: min(82vh, 760px); overflow: auto; }
+        .catalog-dialog .dialog-inner { padding: 27px; text-align: left; }
+        .catalog-dialog .eyebrow { font-size: 10px; }
+        .catalog-dialog h2 { margin: 8px 0 5px; font-size: 25px; letter-spacing: -.045em; }
+        .catalog-description { max-width: 590px; margin: 0; color: var(--muted); font-size: 12px; }
+        .catalog-products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 21px; }
+        .product-card { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+        .product-card.is-selected { border-color: var(--accent); box-shadow: inset 0 0 0 1px rgba(200,241,105,.12); }
+        .product-kicker { color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        .product-card h3 { margin: 5px 0 7px; font-size: 14px; line-height: 1.35; }
+        .product-card h3[data-price-compare] { cursor: help; text-decoration: underline dotted rgba(250,204,21,.55); text-underline-offset: 3px; }
+        .product-specs { min-height: 18px; color: var(--muted); font-size: 11px; }
+        .store-links { display: flex; flex-wrap: wrap; gap: 5px; }
+        .store-link { display: inline-flex; padding: 4px 7px; border: 1px solid rgba(56,189,248,.28); border-radius: 6px; color: #b6dff5; font-size: 10px; line-height: 1.3; white-space: nowrap; }
+        .store-link:hover { border-color: var(--accent); color: var(--accent); }
+        .product-model-link { border: 0; padding: 0; background: none; color: inherit; text-align: left; cursor: help; text-decoration: underline dotted rgba(250,204,21,.65); text-underline-offset: 3px; }
+        .product-model-link:hover, .product-model-link:focus-visible { color: var(--accent); }
+        .product-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+        .product-price { font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .product-pick { padding: 7px 10px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--text); cursor: pointer; font-size: 11px; font-weight: 650; }
+        .product-pick:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+        .product-pick:disabled { border-color: rgba(200,241,105,.32); color: var(--accent); cursor: default; }
+        .catalog-footnote { margin: 15px 0 0; color: var(--muted); font-size: 10px; }
+        .toast {
+            position: fixed; z-index: 5; right: 24px; bottom: 24px; display: flex; align-items: center; gap: 9px;
+            padding: 12px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-raised);
+            box-shadow: var(--shadow); color: var(--text); font-size: 13px;
+            opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s, transform .2s;
+        }
+        .toast.visible { opacity: 1; transform: translateY(0); }
+        .toast svg { width: 16px; height: 16px; color: var(--accent); }
+
+        body.light {
+            color-scheme: light;
+            --bg: #f4f5ef; --surface: #fff; --surface-raised: #fff; --surface-soft: #f0f2e9;
+            --line: #e1e4d9; --text: #20231c; --muted: #74796e; --accent: #8ab832;
+            --accent-ink: #17200c; --warning: #a56c1a; --shadow: 0 24px 70px rgba(35,42,24,.16);
+            background: radial-gradient(ellipse at 82% 0%, rgba(138,184,50,.12), transparent 31rem), var(--bg);
+        }
+        body.light .component-card { background: var(--surface); }
+        body.light .select-button { border-color: var(--line); }
+        body.light .summary-row { color: #555b50; }
+        body.light .summary-row span:last-child { color: #8a8f84; }
+        body.light .compatibility { background: rgba(233,189,115,.1); }
+        body.light .footer-note { color: #858a7f; }
+
+        .top-decor { position: fixed; z-index: 4; top: 0; left: 0; width: 240px; height: 12px; background: linear-gradient(90deg, var(--accent) 70%, transparent); clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%); pointer-events: none; }
+        #network-bg { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+        .template-navbar { position: sticky; top: 0; z-index: 3; min-height: 66px; padding: 0 max(24px, calc((100% - 1180px) / 2)); background: rgba(4,11,23,.9); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(56,189,248,.22); }
+        .template-navbar-inner { min-height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+        .template-brand { color: var(--accent); font-weight: 750; letter-spacing: .01em; }
+        .template-nav { display: flex; align-items: center; gap: 20px; }
+        .template-nav a { color: #c6d3e2; font-size: 13px; }
+        .template-nav a:hover, .template-nav a.active { color: var(--accent); }
+        .nav-toggle { display: none; padding: 7px 10px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--text); cursor: pointer; }
+        .page-badge { display: inline-block; margin-bottom: 12px; padding: 4px 16px; border: 1px solid var(--accent-cyan); border-radius: 6px; background: rgba(56,189,248,.12); color: #e0f2fe; font-size: 12px; letter-spacing: .4px; }
+        .hero-title-box { display: inline-block; padding: 15px 25px; border: 3px solid var(--accent-purple); background: rgba(7,19,38,.78); box-shadow: 0 0 25px rgba(139,92,246,.28); }
+        .glass-card { border: 1px solid rgba(56,189,248,.25); border-radius: 12px; background: rgba(13,31,61,.76); backdrop-filter: blur(10px); }
+        .template-section { margin: 0 0 26px; padding: 22px; }
+        .template-section h2, .template-section h3 { color: var(--accent-cyan); }
+        .template-muted { color: #b8c5d6; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+        .field { display: grid; gap: 6px; color: #dce8f6; font-size: 12px; }
+        .field input, .field textarea, .field select, .category-controls input, .category-controls select, .build-filter select {
+            width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid rgba(56,189,248,.28);
+            border-radius: 8px; background: rgba(4,11,23,.7); color: var(--text); font: inherit;
+        }
+        .field textarea { min-height: 74px; resize: vertical; }
+        .field input::placeholder, .field textarea::placeholder { color: #8193aa; }
+        .field option, .category-controls option, .build-filter option { color: #f8fafc; background: #071326; }
+        .field-wide { grid-column: 1 / -1; }
+        .template-button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 38px; padding: 8px 14px; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent); color: #111827; cursor: pointer; font-weight: 700; font-size: 12px; }
+        .template-button:hover { filter: brightness(1.08); }
+        .template-button-outline { border-color: var(--accent-cyan); background: transparent; color: #e0f2fe; }
+        .template-button-danger { border-color: rgba(248,113,113,.65); background: transparent; color: #fecaca; }
+        .office-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; }
+        .office-card { display: flex; flex-direction: column; min-height: 200px; padding: 17px; border: 1px solid rgba(139,92,246,.4); border-radius: 11px; background: linear-gradient(145deg, rgba(139,92,246,.14), rgba(13,31,61,.85)); }
+        .office-card h3 { margin: 7px 0; color: #f5f3ff; font-size: 16px; }
+        .office-card p { color: #c6d3e2; font-size: 12px; }
+        .office-card .template-button { margin-top: auto; align-self: flex-start; }
+        .sample-build-price { margin: 0 0 12px; color: var(--accent); font-size: 13px; font-weight: 750; }
+        .sample-build-note { margin: 0 0 12px; color: #9eb0c5; font-size: 10px; }
+        .office-tag { align-self: flex-start; padding: 3px 8px; border: 1px solid rgba(250,204,21,.45); border-radius: 99px; color: var(--accent); font-size: 10px; text-transform: uppercase; letter-spacing: .08em; }
+        .table-responsive { width: 100%; overflow-x: auto; }
+        .table-custom { width: 100%; border-collapse: collapse; color: #f8fafc; }
+        .table-custom th, .table-custom td { padding: 12px 10px; border-bottom: 1px solid rgba(56,189,248,.2); text-align: left; vertical-align: middle; }
+        .table-custom th { color: var(--accent); font-size: 11px; letter-spacing: .05em; text-transform: uppercase; white-space: nowrap; }
+        .table-custom td { font-size: 12px; }
+        .table-custom tbody tr:hover { background: rgba(56,189,248,.08); }
+        .table-total td { border-top: 2px solid rgba(250,204,21,.65); border-bottom: 0; font-size: 16px; font-weight: 750; }
+        .table-total td:last-child { color: var(--accent); text-align: right; white-space: nowrap; }
+        .product-photo { display: block; width: 100%; height: 116px; object-fit: cover; border: 1px solid rgba(56,189,248,.22); border-radius: 9px; background: #071326; }
+        .component-list { gap: 10px; }
+        .component-card { border-color: rgba(56,189,248,.2); background: rgba(13,31,61,.76); }
+        .component-icon { color: var(--accent-cyan); background: rgba(56,189,248,.1); }
+        .select-button { border-color: rgba(56,189,248,.4); color: #e0f2fe; }
+        .component-card.is-selected .component-icon { background: rgba(250,204,21,.15); color: var(--accent); }
+        .component-card.is-selected .component-copy p { color: var(--accent); }
+        .summary { border-color: rgba(56,189,248,.25); background: rgba(13,31,61,.8); }
+        .summary-row { color: #d3deeb; }
+        .summary-row span:last-child { color: #9eb0c5; }
+        .summary-heading svg { color: var(--accent-cyan); }
+        .sum-price { color: var(--accent); }
+        .primary-button { background: var(--accent); }
+        .compatibility { border-color: rgba(250,204,21,.25); background: rgba(250,204,21,.07); }
+        .catalog-dialog { border-color: rgba(56,189,248,.4); background: #091a32; }
+        .product-card { border-color: rgba(56,189,248,.25); background: rgba(13,31,61,.92); }
+        .product-pick { border-color: rgba(56,189,248,.4); color: #e0f2fe; }
+        .product-pick:disabled { border-color: rgba(250,204,21,.42); color: var(--accent); }
+        .category-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+        .category-controls .field { min-width: 220px; flex: 1; }
+        .category-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 15px; }
+        .category-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 10px; border: 1px solid rgba(56,189,248,.32); border-radius: 99px; background: rgba(56,189,248,.08); color: #e0f2fe; font-size: 11px; }
+        .category-chip button { border: 0; background: none; color: #fca5a5; cursor: pointer; font-weight: 800; }
+        .build-filter { min-width: 190px; }
+        .build-grid { display: grid; gap: 14px; }
+        .saved-build { padding: 18px; }
+        .saved-build-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+        .saved-build h3 { margin: 0; color: #f8fafc; font-size: 18px; }
+        .saved-build p { margin: 6px 0; color: #bfccdc; font-size: 12px; }
+        .saved-build-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 13px; }
+        .saved-build details { margin-top: 12px; color: #d4dfeb; font-size: 12px; }
+        .saved-build summary { cursor: pointer; color: var(--accent-cyan); }
+        .saved-build .table-custom td { font-size: 11px; }
+        .build-empty { padding: 22px; border: 1px dashed rgba(56,189,248,.35); border-radius: 10px; color: #b8c5d6; text-align: center; }
+        .template-note { color: #9eb0c5; font-size: 11px; }
+        .build-category-select { min-width: 150px; padding: 6px 9px; border: 1px solid rgba(56,189,248,.3); border-radius: 7px; background: #071326; color: #f8fafc; font-size: 11px; }
+        .product-card h3 { color: #f8fafc; }
+        .catalog-dialog .catalog-footnote { color: #9eb0c5; }
+
+        @media (max-width: 820px) {
+            .workspace { grid-template-columns: minmax(0, 1fr) 280px; gap: 15px; }
+            .shell { width: min(100% - 36px, 700px); }
+            .nav { gap: 18px; }
+            .status { display: none; }
+        }
+        @media (max-width: 650px) {
+            .shell { width: calc(100% - 32px); }
+            .topbar { height: 65px; }
+            .nav { display: none; }
+            main { padding-top: 37px; }
+            .hero { align-items: flex-start; flex-direction: column; gap: 17px; margin-bottom: 25px; }
+            .hero-count { align-self: flex-start; }
+            .workspace { grid-template-columns: 1fr; }
+            .summary { position: static; grid-row: 1; }
+            .component-card { grid-template-columns: 42px minmax(0, 1fr); gap: 12px; padding: 13px; }
+            .component-icon { width: 42px; height: 42px; }
+            .select-button { grid-column: 2; justify-self: start; padding: 7px 10px; }
+            .component-copy p { font-size: 11px; }
+            .footer-note { flex-direction: column; }
+            .catalog-dialog .dialog-inner { padding: 24px 18px; }
+            .catalog-products { grid-template-columns: 1fr; }
+            .catalog-dialog h2 { padding-right: 30px; font-size: 22px; }
+        }
+        @media (max-width: 760px) {
+            .template-navbar { padding-right: 16px; padding-left: 16px; }
+            .nav-toggle { display: inline-flex; }
+            .template-navbar-inner { flex-wrap: wrap; }
+            .template-nav { display: none; width: 100%; flex-direction: column; align-items: flex-start; padding: 0 0 14px; }
+            .template-nav.open { display: flex; }
+            .form-grid, .office-grid { grid-template-columns: 1fr; }
+            .saved-build-head { flex-direction: column; }
+            .template-section { padding: 16px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-decor" aria-hidden="true"></div>
+    <canvas id="network-bg" aria-hidden="true"></canvas>
+    <nav class="navbar navbar-expand-xl navbar-dark navbar-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" data-view="home">⚡ PC Sestavy</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Otevřít navigaci">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="mainNav">
+                <ul class="navbar-nav ms-auto gap-xl-1">
+                    <li class="nav-item"><a class="nav-link active-view" id="nav-home" href="#" data-view="home">Rozcestník</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-build1" href="#" data-view="build1">1. Studentské PC</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-build2" href="#" data-view="build2">2. Honza Beran</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-build3" href="#" data-view="build3">3. Kancelář</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-build4" href="#" data-view="build4">4. Pracovní stanice</a></li>
+                    <li class="nav-item"><a class="nav-link" id="nav-configurator" href="#" data-view="builder">Konfigurátor PC</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container py-5">
+        <section id="section-home" class="view-section">
+            <div class="mb-5">
+                <div class="page-badge">Page 01 • Centrální rozcestník</div>
+                <br>
+                <div class="hero-title-box">
+                    <h1 class="display-5 fw-bold mb-0">Návrhy PC sestav z rozhovorů - Školní projekt</h1>
+                </div>
+                <p class="lead text-info-emphasis mt-3 col-lg-9">
+                    Přehled navržených počítačových sestav. Otevři si ukázkový návrh nebo přejdi do konfigurátoru a sestav si vlastní počítač.
+                </p>
+            </div>
+            <div class="row g-4" id="cards-container"></div>
+        </section>
+
+        <section id="section-detail" class="view-section d-none">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-4">
+                <div>
+                    <div class="page-badge" id="detail-badge"></div>
+                    <br>
+                    <div class="hero-title-box">
+                        <h1 class="display-6 fw-bold mb-0" id="detail-title"></h1>
+                    </div>
+                </div>
+                <button class="btn btn-outline-warning" type="button" data-view="home">← Zpět na rozcestník</button>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-4" id="quick-switch"></div>
+            <div class="glass-card p-4 mb-4">
+                <h2 class="h4 text-info fw-bold mb-3">Úvodní popis zákazníka a situace</h2>
+                <div id="detail-story" class="detail-story lh-lg"></div>
+            </div>
+            <div class="sample-warning mb-4 d-none" id="detail-warning" role="status"></div>
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h2 class="h4 text-info fw-bold mb-0">Tabulka komponent</h2>
+                    <span class="badge bg-warning text-dark fs-6" id="detail-total-badge">Celkem: 0 Kč</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover table-custom align-middle mb-0">
+                        <thead>
+                            <tr class="text-warning border-bottom border-info">
+                                <th>Komponenta</th>
+                                <th>Vybraný model</th>
+                                <th>Parametry / poznámka</th>
+                                <th class="text-end">Cena</th>
+                                <th class="text-center">Odkaz na zdroj</th>
+                            </tr>
+                        </thead>
+                        <tbody id="detail-table-body"></tbody>
+                    </table>
+                </div>
+                <p class="template-note mt-3 mb-0">Ceny v ukázkových sestavách jsou orientační. Dvojklikem na model otevřeš porovnání cen; odkazy na obchody vyhledávají daný model.</p>
+            </div>
+        </section>
+
+        <section id="section-builder" class="view-section d-none">
+            <div class="shell" id="sestava">
+        <div class="page-badge">APS · AD Petr Svoboda · Konfigurátor počítače</div>
+        <section class="hero" aria-labelledby="page-title">
+            <div>
+                <div class="hero-title-box"><h1 id="page-title">Sestav si svůj počítač</h1></div>
+                <p>Vyber komponenty, doplň zadání a ulož si hotovou sestavu do přehledu.</p>
+            </div>
+            <div class="hero-count"><strong id="component-count">0 z 9</strong> komponent vybráno</div>
+        </section>
+
+        <section class="glass-card template-section" aria-labelledby="brief-title">
+            <h2 id="brief-title">Úvodní popis zákazníka a situace</h2>
+            <p class="template-muted">Informace se uloží spolu se sestavou, aby bylo jasné, komu a k čemu je určená.</p>
+            <div class="form-grid">
+                <label class="field">Název sestavy
+                    <input id="build-name" type="text" maxlength="60" placeholder="Např. Tichá kancelářská sestava">
+                </label>
+                <label class="field">Kategorie sestavy
+                    <select id="build-category"></select>
+                </label>
+                <label class="field">Zákazník (věk, profese / zaměření)
+                    <input id="build-customer" type="text" maxlength="80" placeholder="Např. 35 let, účetní v malé firmě">
+                </label>
+                <label class="field field-wide">Situace a požadavky
+                    <textarea id="build-situation" maxlength="500" placeholder="Na co bude počítač používán a co má zvládnout?"></textarea>
+                </label>
+                <label class="field field-wide">Rozpočet a priority
+                    <input id="build-priorities" type="text" maxlength="240" placeholder="Např. do 25 000 Kč, tichý chod, možnost upgradu">
+                </label>
+            </div>
+        </section>
+
+        <section class="glass-card template-section" id="kancelarske" aria-labelledby="office-title">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <span class="office-tag">Speciální řada</span>
+                    <h2 id="office-title" class="mt-2 mb-1">Kancelářské sestavy</h2>
+                    <p class="template-muted mb-0">Vyber předpřipravený návrh. Komponenty se doplní do konfigurátoru a můžeš je dál upravit.</p>
+                </div>
+            </div>
+            <div class="office-grid" id="office-presets"></div>
+        </section>
+
+        <section class="glass-card template-section" id="ukazkove-sestavy" aria-labelledby="sample-builds-title">
+            <div class="mb-3">
+                <span class="office-tag">Tři ukázkové konfigurace</span>
+                <h2 id="sample-builds-title" class="mt-2 mb-1">Ukázkové sestavy</h2>
+                <p class="template-muted mb-0">Vyber kancelářský počítač, herní sestavu nebo domácí server. Návrh se načte do konfigurátoru a můžeš ho upravit.</p>
+            </div>
+            <div class="office-grid" id="sample-builds"></div>
+        </section>
+
+        <div class="progress-wrap" aria-label="Průběh sestavení">
+            <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+            <span class="progress-label" id="progress-label">Začni výběrem komponent</span>
+        </div>
+
+        <div class="workspace">
+            <section aria-labelledby="components-title">
+                <div class="section-heading">
+                    <h2 id="components-title">Komponenty</h2>
+                    <span>9 důležitých součástí</span>
+                </div>
+                <div class="component-list" id="component-list">
+                    <article class="component-card" data-component="Procesor">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 9h6v6H9zM9 2v2m6-2v2M9 20v2m6-2v2M2 9h2m-2 6h2m16-6h2m-2 6h2"/></svg></span>
+                        <div class="component-copy"><h3>Procesor</h3><p>Srdce každé výkonné sestavy</p></div>
+                        <button class="select-button" type="button" data-category="Procesor">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Chlazení procesoru">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span>
+                        <div class="component-copy"><h3>Chlazení procesoru</h3><p>Tichý a stabilní chod procesoru</p></div>
+                        <button class="select-button" type="button" data-category="Chlazení procesoru">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Grafická karta">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="13" rx="2"/><circle cx="12" cy="11.5" r="3.2"/><path d="M7 18v2m10-2v2M6 8h1"/></svg></span>
+                        <div class="component-copy"><h3>Grafická karta</h3><p>Obraz, hry a kreativní práce</p></div>
+                        <button class="select-button" type="button" data-category="Grafická karta">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Základní deska">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><rect x="8" y="7" width="6" height="6" rx="1"/><path d="M16 7h1m-1 3h1m-8 6v2m3-2v2m4-2v2"/></svg></span>
+                        <div class="component-copy"><h3>Základní deska</h3><p>Propojí všechny části počítače</p></div>
+                        <button class="select-button" type="button" data-category="Základní deska">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Operační paměť">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="2"/><path d="M7 10v4m4-4v4m4-4v4M6 17v3m4-3v3m4-3v3m4-3v3M7 4v3m5-3v3m5-3v3"/></svg></span>
+                        <div class="component-copy"><h3>Operační paměť</h3><p>Rychlost a plynulý multitasking</p></div>
+                        <button class="select-button" type="button" data-category="Operační paměť">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Úložiště">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8m-8 4h8m-8 4h4"/><circle cx="16" cy="17" r="1"/></svg></span>
+                        <div class="component-copy"><h3>Úložiště</h3><p>Místo pro systém, hry i soubory</p></div>
+                        <button class="select-button" type="button" data-category="Úložiště">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Napájecí zdroj">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="m13 7-5 6h4l-1 4 5-6h-4l1-4Z"/></svg></span>
+                        <div class="component-copy"><h3>Napájecí zdroj</h3><p>Spolehlivý výkon pro celý počítač</p></div>
+                        <button class="select-button" type="button" data-category="Napájecí zdroj">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Počítačová skříň">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M9 6h6v10H9z"/><circle cx="12" cy="19" r=".8" fill="currentColor" stroke="none"/></svg></span>
+                        <div class="component-copy"><h3>Počítačová skříň</h3><p>Vzhled, prostor a dobré chlazení</p></div>
+                        <button class="select-button" type="button" data-category="Počítačová skříň">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                    <article class="component-card" data-component="Ventilátory do skříně">
+                        <span class="component-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-5 4-6 5-3 1 2-1 4-4 5m-3 0c-5 1-6-4-3-5 2-1 4 1 5 4m0 3c1 5-4 6-5 3-1-2 1-4 4-5m3 0c5-1 6 4 3 5-2 1-4-1-5-4"/></svg></span>
+                        <div class="component-copy"><h3>Ventilátory do skříně</h3><p>Průtok vzduchu a nižší teploty</p></div>
+                        <button class="select-button" type="button" data-category="Ventilátory do skříně">Vybrat <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 4v12M4 10h12"/></svg></button>
+                    </article>
+                </div>
+            </section>
+
+            <aside class="summary" id="prehled" aria-labelledby="summary-title">
+                <div class="summary-top">
+                    <div class="summary-heading">
+                        <h2 id="summary-title">Tvoje sestava</h2>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6"/></svg>
+                    </div>
+                    <div class="sum-price">— Kč</div>
+                    <div class="sum-caption">Celková cena sestavy</div>
+                </div>
+                <hr class="summary-divider">
+                <div class="summary-body">
+                <h3 id="summary-progress">Zatím prázdná sestava</h3>
+                <div id="summary-items"></div>
+                    <div class="compatibility">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+                    <p id="compatibility-message">Po výběru procesoru, desky, chladiče a paměti zkontrolujeme základní kompatibilitu. Ostatní rozměry a napájení je potřeba ověřit zvlášť.</p>
+                    </div>
+                </div>
+                <div class="summary-actions">
+                    <button class="primary-button" id="finish-button" type="button" disabled>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                        Dokončit sestavu
+                    </button>
+                    <button class="template-button mt-2 w-100" id="save-build-button" type="button" disabled>Uložit sestavu</button>
+                    <button class="reset-button" id="reset-button" type="button">Vymazat sestavu</button>
+                </div>
+            </aside>
+        </div>
+
+        <section class="glass-card template-section" aria-labelledby="table-title">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h2 id="table-title" class="mb-0">Tabulka komponent</h2>
+                <span class="badge bg-warning text-dark fs-6" id="table-total">Celkem: 0 Kč</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table-custom">
+                    <thead><tr><th>Komponenta</th><th>Konkrétní model</th><th>Poznámka / parametry</th><th class="text-end">Cena</th><th class="text-center">Obchody</th></tr></thead>
+                    <tbody id="selected-components-table"></tbody>
+                    <tfoot><tr class="table-total"><td colspan="3">Celková cena</td><td id="table-total-footer">0 Kč</td><td></td></tr></tfoot>
+                </table>
+            </div>
+            <p class="template-note mt-3 mb-0">Dvojklikem na název modelu otevřeš porovnání aktuálních nabídek na Heurece; odkazy vedou přímo na vyhledání v Alze, Datartu a Planeu. Ceny v konfigurátoru jsou orientační.</p>
+        </section>
+
+        <section class="glass-card template-section" id="kategorie" aria-labelledby="category-title">
+            <h2 id="category-title">Vlastní kategorie sestav</h2>
+            <p class="template-muted">Vytvoř si štítky podle svého projektu a přiřaď do nich uložené sestavy.</p>
+            <form class="category-controls" id="category-form">
+                <label class="field">Název nové kategorie
+                    <input id="new-category-name" type="text" maxlength="32" placeholder="Např. Školní projekt">
+                </label>
+                <button class="template-button" type="submit">Vytvořit kategorii</button>
+            </form>
+            <div class="category-tags" id="category-tags"></div>
+        </section>
+
+        <section class="glass-card template-section" id="vsechny-sestavy" aria-labelledby="builds-title">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+                <div>
+                    <h2 id="builds-title" class="mb-1">Všechny uložené sestavy</h2>
+                    <p class="template-muted mb-0">Sestavy zůstávají uložené v tomto prohlížeči.</p>
+                </div>
+                <label class="field build-filter">Zobrazit kategorii
+                    <select id="build-category-filter"></select>
+                </label>
+            </div>
+            <div class="build-grid" id="saved-builds-list"></div>
+        </section>
+
+        <footer class="footer-note" id="jak-to-funguje">
+            <span>Školní projekt · AD Petr Svoboda</span>
+            <span>Produktové obrázky jsou ilustrativní náhledy; ceny jsou orientační a neověřené.</span>
+        </footer>
+        </div>
+        </section>
+    </main>
+
+    <dialog class="catalog-dialog" id="catalog-dialog" aria-labelledby="dialog-title">
+        <div class="dialog-inner">
+            <button class="icon-button dialog-close" id="dialog-close" type="button" aria-label="Zavřít okno">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+            </button>
+            <div class="eyebrow"><span class="eyebrow-line"></span>Vyber komponentu</div>
+            <h2 id="dialog-title">Katalog komponent</h2>
+            <p class="catalog-description" id="dialog-description"></p>
+            <div class="catalog-products" id="catalog-products"></div>
+            <p class="catalog-footnote">Ceny jsou orientační ukázkové částky v Kč. Před nákupem ověř aktuální cenu a kompatibilitu.</p>
+        </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+        <span id="toast-message">Sestava byla vymazána.</span>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var dialog = document.getElementById("catalog-dialog");
+            var toast = document.getElementById("toast");
+            var toastTimer;
+            var selections = {};
+            var catalog = {
+                "Procesor": {
+                    products: [
+                        { id: "cpu-ryzen-5500", name: "AMD Ryzen 5 5500", price: 1890, specs: ["AM4", "6 jader / 12 vláken"], socket: "AM4" },
+                        { id: "cpu-ryzen-5600", name: "AMD Ryzen 5 5600", price: 2490, specs: ["AM4", "6 jader / 12 vláken"], socket: "AM4" },
+                        { id: "cpu-ryzen-5600g", name: "AMD Ryzen 5 5600G", price: 3290, specs: ["AM4", "6 jader / 12 vláken", "Integrovaná grafika"], socket: "AM4" },
+                        { id: "cpu-ryzen-5700x", name: "AMD Ryzen 7 5700X", price: 3890, specs: ["AM4", "8 jader / 16 vláken"], socket: "AM4" },
+                        { id: "cpu-ryzen-7500f", name: "AMD Ryzen 5 7500F", price: 3990, specs: ["AM5", "6 jader / 12 vláken"], socket: "AM5" },
+                        { id: "cpu-ryzen-7600", name: "AMD Ryzen 5 7600", price: 4890, specs: ["AM5", "6 jader / 12 vláken"], socket: "AM5" },
+                        { id: "cpu-ryzen-8600g", name: "AMD Ryzen 5 8600G", price: 4990, specs: ["AM5", "6 jader / 12 vláken", "Integrovaná grafika"], socket: "AM5" },
+                        { id: "cpu-ryzen-7700", name: "AMD Ryzen 7 7700", price: 6990, specs: ["AM5", "8 jader / 16 vláken"], socket: "AM5" },
+                        { id: "cpu-ryzen-7800x3d", name: "AMD Ryzen 7 7800X3D", price: 9990, specs: ["AM5", "8 jader / 16 vláken", "3D V-Cache"], socket: "AM5" },
+                        { id: "cpu-ryzen-9600x", name: "AMD Ryzen 5 9600X", price: 7490, specs: ["AM5", "6 jader / 12 vláken"], socket: "AM5" },
+                        { id: "cpu-core-12400f", name: "Intel Core i5-12400F", price: 2990, specs: ["LGA1700", "6 jader / 12 vláken"], socket: "LGA1700" },
+                        { id: "cpu-core-14500", name: "Intel Core i5-14500", price: 5690, specs: ["LGA1700", "14 jader / 20 vláken", "Integrovaná grafika"], socket: "LGA1700" },
+                        { id: "cpu-core-14400f", name: "Intel Core i5-14400F", price: 4790, specs: ["LGA1700", "10 jader / 16 vláken"], socket: "LGA1700" },
+                        { id: "cpu-core-14600kf", name: "Intel Core i5-14600KF", price: 6490, specs: ["LGA1700", "14 jader / 20 vláken"], socket: "LGA1700" }
+                    ]
+                },
+                "Chlazení procesoru": {
+                    products: [
+                        { id: "cooler-ventum-120", name: "ENDORFY Fera 5", price: 790, specs: ["1× 120mm ventilátor", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] },
+                        { id: "cooler-fera-5-dual", name: "ENDORFY Fera 5 Dual Fan", price: 1090, specs: ["2× 120mm ventilátor", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] },
+                        { id: "cooler-ak400", name: "DeepCool AK400", price: 890, specs: ["120mm věžový chladič", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] },
+                        { id: "cooler-peerless-assassin", name: "Thermalright Peerless Assassin 120 SE", price: 1190, specs: ["Dvojvěžový chladič", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] },
+                        { id: "cooler-nh-u12s", name: "Noctua NH-U12S redux", price: 1390, specs: ["120mm ventilátor", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] },
+                        { id: "cooler-liquid-240", name: "Arctic Liquid Freezer III 240", price: 2190, specs: ["Vodní chlazení 240mm", "AM4 / AM5 / LGA1700"], sockets: ["AM4", "AM5", "LGA1700"] }
+                    ]
+                },
+                "Grafická karta": {
+                    products: [
+                        { id: "gpu-integrated", name: "Integrovaná grafika (bez samostatné karty)", price: 0, specs: ["Součást podporovaného procesoru", "Kancelářské použití"] },
+                        { id: "gpu-rx6400", name: "ASRock Radeon RX 6400 Low Profile", price: 3290, specs: ["4 GB GDDR6", "Nízká spotřeba"] },
+                        { id: "gpu-rx6600", name: "ASUS Dual Radeon RX 6600", price: 5690, specs: ["8 GB GDDR6", "1080p hraní"] },
+                        { id: "gpu-rx7600", name: "Sapphire PULSE Radeon RX 7600", price: 7490, specs: ["8 GB GDDR6", "1080p hraní"] },
+                        { id: "gpu-arc-b580", name: "Intel Arc B580 12 GB", price: 7690, specs: ["12 GB GDDR6", "XeSS 2"] },
+                        { id: "gpu-rtx4060", name: "MSI GeForce RTX 4060 VENTUS 2X", price: 8490, specs: ["8 GB GDDR6", "DLSS 3"] },
+                        { id: "gpu-rx7700xt", name: "Sapphire PULSE Radeon RX 7700 XT", price: 11990, specs: ["12 GB GDDR6", "1440p hraní"] },
+                        { id: "gpu-rtx4060ti", name: "MSI GeForce RTX 4060 Ti 8 GB", price: 11490, specs: ["8 GB GDDR6", "DLSS 3"] },
+                        { id: "gpu-rx7800xt", name: "Sapphire PULSE Radeon RX 7800 XT", price: 13990, specs: ["16 GB GDDR6", "1440p hraní"] },
+                        { id: "gpu-rtx4070s", name: "Gigabyte GeForce RTX 4070 SUPER", price: 16490, specs: ["12 GB GDDR6X", "1440p hraní"] },
+                        { id: "gpu-rtx4070tis", name: "MSI GeForce RTX 4070 Ti SUPER", price: 20990, specs: ["16 GB GDDR6X", "4K hraní"] },
+                        { id: "gpu-rx7900xt", name: "Sapphire PULSE Radeon RX 7900 XT", price: 19990, specs: ["20 GB GDDR6", "4K hraní"] },
+                        { id: "gpu-rtx4080s", name: "ASUS TUF GeForce RTX 4080 SUPER", price: 28990, specs: ["16 GB GDDR6X", "4K hraní"] }
+                    ]
+                },
+                "Základní deska": {
+                    products: [
+                        { id: "board-b450m", name: "Gigabyte B450M DS3H V2", price: 1690, specs: ["Socket AM4", "DDR4", "microATX"], socket: "AM4", memory: "DDR4" },
+                        { id: "board-b550", name: "MSI B550-A PRO", price: 2590, specs: ["Socket AM4", "DDR4", "ATX"], socket: "AM4", memory: "DDR4" },
+                        { id: "board-tuf-b550", name: "ASUS TUF GAMING B550-PLUS", price: 3290, specs: ["Socket AM4", "DDR4", "ATX"], socket: "AM4", memory: "DDR4" },
+                        { id: "board-a620m", name: "MSI PRO A620M-E", price: 1890, specs: ["Socket AM5", "DDR5", "microATX"], socket: "AM5", memory: "DDR5" },
+                        { id: "board-b650", name: "MSI B650 GAMING PLUS WIFI", price: 4590, specs: ["Socket AM5", "DDR5", "ATX"], socket: "AM5", memory: "DDR5" },
+                        { id: "board-tuf-b650", name: "ASUS TUF GAMING B650-PLUS WIFI", price: 5590, specs: ["Socket AM5", "DDR5", "ATX"], socket: "AM5", memory: "DDR5" },
+                        { id: "board-x870", name: "Gigabyte X870 AORUS ELITE WIFI7", price: 8990, specs: ["Socket AM5", "DDR5", "Wi-Fi 7"], socket: "AM5", memory: "DDR5" },
+                        { id: "board-h610", name: "ASUS PRIME H610M-K D4", price: 1790, specs: ["Socket LGA1700", "DDR4", "microATX"], socket: "LGA1700", memory: "DDR4" },
+                        { id: "board-b760-ddr4", name: "Gigabyte B760M DS3H DDR4", price: 3090, specs: ["Socket LGA1700", "DDR4", "microATX"], socket: "LGA1700", memory: "DDR4" },
+                        { id: "board-b760-ddr5", name: "Gigabyte B760M DS3H", price: 3290, specs: ["Socket LGA1700", "DDR5", "microATX"], socket: "LGA1700", memory: "DDR5" },
+                        { id: "board-z790", name: "ASUS TUF GAMING Z790-PLUS WIFI", price: 7590, specs: ["Socket LGA1700", "DDR5", "ATX"], socket: "LGA1700", memory: "DDR5" }
+                    ]
+                },
+                "Operační paměť": {
+                    products: [
+                        { id: "ram-ddr4-8", name: "Kingston FURY Beast 8 GB", price: 590, specs: ["1 × 8 GB", "DDR4", "3200 MT/s"], memory: "DDR4" },
+                        { id: "ram-ddr4-16", name: "Kingston FURY Beast 16 GB", price: 1090, specs: ["2 × 8 GB", "DDR4", "3200 MT/s"], memory: "DDR4" },
+                        { id: "ram-ddr4-32", name: "Kingston FURY Beast 32 GB", price: 1790, specs: ["2 × 16 GB", "DDR4", "3200 MT/s"], memory: "DDR4" },
+                        { id: "ram-ddr4-64", name: "Corsair Vengeance LPX 64 GB", price: 2990, specs: ["2 × 32 GB", "DDR4", "3200 MT/s"], memory: "DDR4" },
+                        { id: "ram-ddr5-16", name: "Kingston FURY Beast 16 GB DDR5", price: 1490, specs: ["2 × 8 GB", "DDR5", "5600 MT/s"], memory: "DDR5" },
+                        { id: "ram-ddr5-32-5600", name: "Corsair Vengeance 32 GB DDR5", price: 2190, specs: ["2 × 16 GB", "DDR5", "5600 MT/s"], memory: "DDR5" },
+                        { id: "ram-ddr5-32", name: "Kingston FURY Beast 32 GB DDR5", price: 2390, specs: ["2 × 16 GB", "DDR5", "6000 MT/s"], memory: "DDR5" },
+                        { id: "ram-ddr5-64", name: "G.Skill Flare X5 64 GB", price: 4290, specs: ["2 × 32 GB", "DDR5", "6000 MT/s"], memory: "DDR5" }
+                    ]
+                },
+                "Úložiště": {
+                    products: [
+                        { id: "storage-wd-blue-2tb", name: "WD Blue 2 TB HDD", price: 1590, specs: ["3,5″ SATA", "5400 ot./min"] },
+                        { id: "storage-mx500-1tb", name: "Crucial MX500 1 TB", price: 1890, specs: ["2,5″ SATA SSD", "Čtení až 560 MB/s"] },
+                        { id: "storage-sn580-1tb", name: "WD Blue SN580 1 TB", price: 1590, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-nv3-1tb", name: "Kingston NV3 1 TB", price: 1350, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-nv2-2tb", name: "Kingston NV2 2 TB", price: 2390, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-nv3-2tb", name: "Kingston NV3 2 TB", price: 2490, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-sn850x-2tb", name: "WD_BLACK SN850X 2 TB", price: 3990, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-990-2tb", name: "Samsung 990 EVO Plus 2 TB", price: 3490, specs: ["M.2 NVMe", "PCIe 4.0 / 5.0"] },
+                        { id: "storage-990pro-2tb", name: "Samsung 990 PRO 2 TB", price: 4290, specs: ["M.2 NVMe", "PCIe 4.0"] },
+                        { id: "storage-barracuda-4tb", name: "Seagate BarraCuda 4 TB HDD", price: 2790, specs: ["3,5″ SATA", "5400 ot./min"] }
+                    ]
+                },
+                "Napájecí zdroj": {
+                    products: [
+                        { id: "psu-bequiet-550", name: "be quiet! System Power 10", price: 1190, specs: ["550 W", "80 PLUS Bronze"] },
+                        { id: "psu-msi-650", name: "MSI MAG A650BN", price: 1490, specs: ["650 W", "80 PLUS Bronze"] },
+                        { id: "psu-corsair-650", name: "Corsair CX650", price: 1690, specs: ["650 W", "80 PLUS Bronze"] },
+                        { id: "psu-corsair-750", name: "Corsair RM750e", price: 2690, specs: ["750 W", "80 PLUS Gold", "modulární"] },
+                        { id: "psu-bequiet-750", name: "be quiet! Pure Power 12 M", price: 2890, specs: ["750 W", "80 PLUS Gold", "ATX 3.0"] },
+                        { id: "psu-msi-850", name: "MSI MAG A850GL PCIE5", price: 3190, specs: ["850 W", "80 PLUS Gold", "ATX 3.0"] },
+                        { id: "psu-seasonic-850", name: "Seasonic FOCUS GX-850", price: 3590, specs: ["850 W", "80 PLUS Gold", "modulární"] },
+                        { id: "psu-bequiet-1000", name: "be quiet! Pure Power 12 M 1000 W", price: 4290, specs: ["1000 W", "80 PLUS Gold", "ATX 3.0"] }
+                    ]
+                },
+                "Počítačová skříň": {
+                    products: [
+                        { id: "case-regnum-300", name: "ENDORFY Regnum 300 Air", price: 1990, specs: ["ATX / mATX", "4 předinstalované ventilátory"] },
+                        { id: "case-ventum", name: "ENDORFY Ventum 200 Air", price: 1590, specs: ["ATX / mATX", "Mesh přední panel"] },
+                        { id: "case-300m", name: "Cooler Master MasterBox Q300L", price: 1390, specs: ["mATX / mini-ITX", "Kompaktní provedení"] },
+                        { id: "case-pop-air", name: "Fractal Design Pop Air", price: 2390, specs: ["ATX / mATX", "3 ventilátory"] },
+                        { id: "case-h5-flow", name: "NZXT H5 Flow", price: 2690, specs: ["ATX / mATX", "Airflow design"] },
+                        { id: "case-4000d", name: "Corsair 4000D Airflow", price: 2690, specs: ["ATX / mATX", "Mesh přední panel"] },
+                        { id: "case-north", name: "Fractal Design North", price: 3790, specs: ["ATX / mATX", "Dřevěné čelo"] },
+                        { id: "case-o11", name: "Lian Li O11 Dynamic EVO", price: 4290, specs: ["ATX / mATX", "Dvoukomorová konstrukce"] },
+                        { id: "case-h9-flow", name: "NZXT H9 Flow", price: 4590, specs: ["ATX / mATX", "Panoramatické sklo"] }
+                    ]
+                },
+                "Ventilátory do skříně": {
+                    products: [
+                        { id: "fan-none", name: "Bez přídavných ventilátorů", price: 0, specs: ["Využije ventilátory dodané se skříní"] },
+                        { id: "fan-arctic-p12", name: "Arctic P12 PWM PST", price: 159, specs: ["120 mm", "PWM, daisy-chain"] },
+                        { id: "fan-arctic-p14", name: "Arctic P14 PWM PST", price: 189, specs: ["140 mm", "PWM, daisy-chain"] },
+                        { id: "fan-stratus", name: "ENDORFY Stratus 120 PWM", price: 229, specs: ["120 mm", "PWM"] },
+                        { id: "fan-pure-wings", name: "be quiet! Pure Wings 3 120 mm", price: 279, specs: ["120 mm", "Tichý chod"] },
+                        { id: "fan-noctua", name: "Noctua NF-P12 redux-1700 PWM", price: 399, specs: ["120 mm", "Vysoký průtok vzduchu"] },
+                        { id: "fan-arctic-pack", name: "Arctic P12 PWM PST 5-pack", price: 599, specs: ["5× 120 mm", "PWM, sdílené zapojení"] }
+                    ]
+                }
+            };
+            var categories = Object.keys(catalog);
+            var money = new Intl.NumberFormat("cs-CZ");
+            var categoryStorageKey = "pc-builder-categories";
+            var buildsStorageKey = "pc-builder-saved-builds";
+            var fixedBuildCategories = ["Kancelářská", "Herní", "Pracovní stanice", "Serverová", "Ostatní"];
+            var customBuildCategories = [];
+            var savedBuilds = [];
+            var officePresets = [
+                {
+                    id: "office-basic",
+                    name: "Kancelářská základní",
+                    description: "Úsporný počítač s integrovanou grafikou pro dokumenty, web a videohovory.",
+                    customer: "Kancelářský uživatel",
+                    situation: "Každodenní práce s dokumenty, e-mailem, webem a videohovory.",
+                    priorities: "Nízká cena, tichý chod, bez samostatné grafické karty.",
+                    components: {
+                        "Procesor": "cpu-ryzen-5600g",
+                        "Chlazení procesoru": "cooler-ventum-120",
+                        "Grafická karta": "gpu-integrated",
+                        "Základní deska": "board-b550",
+                        "Operační paměť": "ram-ddr4-16",
+                        "Úložiště": "storage-nv3-1tb",
+                        "Napájecí zdroj": "psu-bequiet-550",
+                        "Počítačová skříň": "case-300m",
+                        "Ventilátory do skříně": "fan-none"
+                    }
+                },
+                {
+                    id: "office-am5",
+                    name: "Kancelářská tichá AM5",
+                    description: "Moderní platforma s rychlým DDR5 a rezervou na budoucí upgrade.",
+                    customer: "Menší kancelář / domácí kancelář",
+                    situation: "Souběžná práce s větším počtem aplikací, tabulkami a online schůzkami.",
+                    priorities: "Tichý chod, rychlá odezva, možnost budoucího upgradu.",
+                    components: {
+                        "Procesor": "cpu-ryzen-8600g",
+                        "Chlazení procesoru": "cooler-nh-u12s",
+                        "Grafická karta": "gpu-integrated",
+                        "Základní deska": "board-a620m",
+                        "Operační paměť": "ram-ddr5-32",
+                        "Úložiště": "storage-sn580-1tb",
+                        "Napájecí zdroj": "psu-corsair-650",
+                        "Počítačová skříň": "case-pop-air",
+                        "Ventilátory do skříně": "fan-noctua"
+                    }
+                },
+                {
+                    id: "office-multitask",
+                    name: "Kancelářská multitasking",
+                    description: "Vícejádrový Intel, 32 GB RAM a větší úložiště pro náročnější pracovní den.",
+                    customer: "Uživatel s náročnějším multitaskingem",
+                    situation: "Práce s velkými tabulkami, více aplikacemi a častým přepínáním úloh.",
+                    priorities: "Plynulý multitasking, 32 GB RAM, prostor pro pracovní data.",
+                    components: {
+                        "Procesor": "cpu-core-14500",
+                        "Chlazení procesoru": "cooler-fera-5-dual",
+                        "Grafická karta": "gpu-integrated",
+                        "Základní deska": "board-b760-ddr4",
+                        "Operační paměť": "ram-ddr4-32",
+                        "Úložiště": "storage-nv3-2tb",
+                        "Napájecí zdroj": "psu-msi-650",
+                        "Počítačová skříň": "case-ventum",
+                        "Ventilátory do skříně": "fan-arctic-pack"
+                    }
+                }
+            ];
+            var sampleBuilds = [
+                {
+                    id: "sample-office",
+                    name: "Kancelářská sestava",
+                    category: "Kancelářská",
+                    description: "Úsporný počítač s integrovanou grafikou pro dokumenty, web a videohovory.",
+                    customer: "Kancelářský uživatel",
+                    situation: "Každodenní práce s dokumenty, e-mailem, webem a videohovory.",
+                    priorities: "Nízká cena, tichý chod, bez samostatné grafické karty.",
+                    components: officePresets[0].components
+                },
+                {
+                    id: "sample-gaming",
+                    name: "Herní sestava",
+                    category: "Herní",
+                    description: "Výkonný počítač pro hraní ve vysokém rozlišení a plynulé snímkování.",
+                    customer: "Hráč počítačových her",
+                    situation: "Moderní hry, vysoké detaily a hraní ve 1440p.",
+                    priorities: "Výkon ve hrách, 32 GB DDR5, možnost dalšího upgradu.",
+                    components: {
+                        "Procesor": "cpu-ryzen-7800x3d",
+                        "Chlazení procesoru": "cooler-liquid-240",
+                        "Grafická karta": "gpu-rx7800xt",
+                        "Základní deska": "board-tuf-b650",
+                        "Operační paměť": "ram-ddr5-32",
+                        "Úložiště": "storage-990pro-2tb",
+                        "Napájecí zdroj": "psu-bequiet-750",
+                        "Počítačová skříň": "case-pop-air",
+                        "Ventilátory do skříně": "fan-arctic-p12"
+                    }
+                },
+                {
+                    id: "sample-server",
+                    name: "Domácí server",
+                    category: "Serverová",
+                    description: "Domácí testovací server pro síťové služby a virtualizaci; nejde o enterprise platformu.",
+                    customer: "Domácí správce sítě",
+                    situation: "Provoz domácích služeb, testovacího prostředí a sdílení souborů.",
+                    priorities: "Vícejádrový procesor a 64 GB RAM; ECC, redundantní disky ani NAS úložiště tato ukázka nezahrnuje.",
+                    components: {
+                        "Procesor": "cpu-core-14500",
+                        "Chlazení procesoru": "cooler-fera-5-dual",
+                        "Grafická karta": "gpu-integrated",
+                        "Základní deska": "board-b760-ddr5",
+                        "Operační paměť": "ram-ddr5-64",
+                        "Úložiště": "storage-barracuda-4tb",
+                        "Napájecí zdroj": "psu-bequiet-750",
+                        "Počítačová skříň": "case-regnum-300",
+                        "Ventilátory do skříně": "fan-arctic-p12"
+                    }
+                }
+            ];
+
+            function formatPrice(price) {
+                return money.format(price) + " Kč";
+            }
+
+            function showToast(message) {
+                document.getElementById("toast-message").textContent = message;
+                toast.classList.add("visible");
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(function () {
+                    toast.classList.remove("visible");
+                }, 2800);
+            }
+
+            function readStoredArray(key, fallback, errorMessage) {
+                try {
+                    var stored = localStorage.getItem(key);
+                    if (!stored) return fallback;
+                    var parsed = JSON.parse(stored);
+                    if (!Array.isArray(parsed)) throw new Error("Stored value is not an array");
+                    return parsed;
+                } catch (error) {
+                    showToast(errorMessage);
+                    return fallback;
+                }
+            }
+
+            function persistBuildData() {
+                try {
+                    localStorage.setItem(categoryStorageKey, JSON.stringify(customBuildCategories));
+                    localStorage.setItem(buildsStorageKey, JSON.stringify(savedBuilds));
+                    return true;
+                } catch (error) {
+                    showToast("Sestavy se nepodařilo uložit do tohoto prohlížeče.");
+                    return false;
+                }
+            }
+
+            function productImage(product, category) {
+                var art = {
+                    "Procesor": '<rect x="132" y="34" width="96" height="96" rx="12" fill="url(#metal)"/><rect x="151" y="53" width="58" height="58" rx="7" fill="#071326" stroke="url(#glow)" stroke-width="5"/><path d="M145 27v-9m22 9v-9m22 9v-9m22 9v-9m-66 128v-9m22 9v-9m22 9v-9m22 9v-9M125 49h-9m9 22h-9m9 22h-9m9 22h-9m121-66h-9m9 22h-9m9 22h-9m9 22h-9" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>',
+                    "Chlazení procesoru": '<rect x="118" y="35" width="124" height="118" rx="12" fill="url(#metal)"/><circle cx="180" cy="94" r="44" fill="#071326" stroke="url(#glow)" stroke-width="5"/><circle cx="180" cy="94" r="9" fill="#facc15"/><path d="M180 53c22 9 22 20 2 32m39 9c-9 22-20 22-32 2m-9 39c-22-9-22-20-2-32m-39-9c9-22 20-22 32-2" fill="none" stroke="#b9d5ee" stroke-width="7" stroke-linecap="round"/>',
+                    "Grafická karta": '<rect x="49" y="60" width="260" height="82" rx="14" fill="url(#metal)" stroke="url(#glow)" stroke-width="4"/><circle cx="131" cy="101" r="29" fill="#071326" stroke="#38bdf8" stroke-width="4"/><circle cx="224" cy="101" r="29" fill="#071326" stroke="#8b5cf6" stroke-width="4"/><circle cx="131" cy="101" r="6" fill="#facc15"/><circle cx="224" cy="101" r="6" fill="#facc15"/><path d="M69 142v19h20v-19m190 0v19h20v-19" fill="#facc15"/>',
+                    "Základní deska": '<rect x="90" y="22" width="180" height="158" rx="11" fill="url(#board)" stroke="url(#glow)" stroke-width="4"/><rect x="111" y="45" width="68" height="68" rx="6" fill="#071326" stroke="#38bdf8" stroke-width="4"/><rect x="198" y="43" width="48" height="9" rx="3" fill="#facc15"/><rect x="198" y="61" width="48" height="9" rx="3" fill="#38bdf8"/><rect x="198" y="79" width="48" height="9" rx="3" fill="#8b5cf6"/><path d="M120 133h48v26m-26-44v25h-22m87-7h27v-20" fill="none" stroke="#5dd6ed" stroke-width="4"/>',
+                    "Operační paměť": '<rect x="70" y="60" width="260" height="34" rx="8" fill="url(#metal)" stroke="url(#glow)" stroke-width="3"/><rect x="70" y="108" width="260" height="34" rx="8" fill="url(#metal)" stroke="#8b5cf6" stroke-width="3"/><path d="M93 68h34v18H93zm53 0h34v18h-34zm53 0h34v18h-34zm53 0h34v18h-34zm-159 48h34v18H93zm53 0h34v18h-34zm53 0h34v18h-34zm53 0h34v18h-34z" fill="#0b1c34"/><path d="M103 94v8m25-8v8m25-8v8m25-8v8m25-8v8m25-8v8m25-8v8" stroke="#facc15" stroke-width="4"/>',
+                    "Úložiště": '<rect x="106" y="35" width="148" height="123" rx="13" fill="url(#metal)" stroke="url(#glow)" stroke-width="4"/><rect x="127" y="54" width="105" height="44" rx="6" fill="#071326"/><circle cx="180" cy="129" r="12" fill="#facc15"/><path d="M143 72h72m-72 12h52" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>',
+                    "Napájecí zdroj": '<rect x="89" y="35" width="182" height="119" rx="13" fill="url(#metal)" stroke="url(#glow)" stroke-width="4"/><circle cx="153" cy="94" r="42" fill="#071326" stroke="#38bdf8" stroke-width="4"/><circle cx="153" cy="94" r="8" fill="#facc15"/><path d="M153 56c18 6 19 14 2 28m35 10c-6 18-14 19-28 2m-9 35c-18-6-19-14-2-28m-35-10c6-18 14-19 28-2" fill="none" stroke="#9dbbd7" stroke-width="5" stroke-linecap="round"/><path d="M216 72h32m-32 19h32m-32 19h22" stroke="#8b5cf6" stroke-width="5" stroke-linecap="round"/>',
+                    "Počítačová skříň": '<rect x="132" y="17" width="96" height="168" rx="14" fill="url(#metal)" stroke="url(#glow)" stroke-width="4"/><rect x="146" y="34" width="68" height="130" rx="8" fill="#0a1a31"/><circle cx="180" cy="76" r="25" fill="#071326" stroke="#38bdf8" stroke-width="4"/><circle cx="180" cy="76" r="6" fill="#facc15"/><path d="M159 76h42m-21-21v42" stroke="#8b5cf6" stroke-width="4"/><circle cx="180" cy="148" r="4" fill="#facc15"/>',
+                    "Ventilátory do skříně": '<circle cx="126" cy="97" r="52" fill="#102344" stroke="url(#glow)" stroke-width="5"/><circle cx="234" cy="97" r="52" fill="#102344" stroke="#8b5cf6" stroke-width="5"/><circle cx="126" cy="97" r="9" fill="#facc15"/><circle cx="234" cy="97" r="9" fill="#facc15"/><path d="M126 53c22 8 22 17 2 34m42 10c-8 22-17 22-34 2m-10 42c-22-8-22-17-2-34m-42-10c8-22 17-22 34-2m108-42c22 8 22 17 2 34m42 10c-8 22-17 22-34 2m-10 42c-22-8-22-17-2-34m-42-10c8-22 17-22 34-2" fill="none" stroke="#b9d5ee" stroke-width="6" stroke-linecap="round"/>'
+                };
+                var hash = 0;
+                for (var i = 0; i < product.id.length; i++) hash = (hash * 31 + product.id.charCodeAt(i)) >>> 0;
+                var hue = hash % 360;
+                var illustration = art[category] || art["Procesor"];
+                if (product.id === "gpu-integrated") illustration = art["Procesor"];
+                if (product.id === "fan-none") illustration = art["Počítačová skříň"];
+                var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 205"><defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#102b50"/><stop offset="1" stop-color="#071326"/></linearGradient><linearGradient id="metal" x2="1" y2="1"><stop stop-color="hsl(' + hue + ',55%,38%)"/><stop offset="1" stop-color="#263d5a"/></linearGradient><linearGradient id="glow"><stop stop-color="#38bdf8"/><stop offset="1" stop-color="#facc15"/></linearGradient><linearGradient id="board" x2="1" y2="1"><stop stop-color="#154938"/><stop offset="1" stop-color="#102344"/></linearGradient></defs><rect width="360" height="205" rx="16" fill="url(#bg)"/><circle cx="42" cy="30" r="2" fill="#38bdf8" opacity=".7"/><circle cx="314" cy="170" r="3" fill="#8b5cf6" opacity=".8"/><path d="M22 170h316" stroke="#38bdf8" stroke-opacity=".16"/>' + illustration + '<text x="22" y="190" fill="#c6d3e2" font-family="Arial,sans-serif" font-size="10" letter-spacing="1">ILUSTRATIVNÍ NÁHLED</text></svg>';
+                return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+            }
+
+            function createStoreLinks(name) {
+                var query = encodeURIComponent(name);
+                var stores = [
+                    { name: "Alza", url: "https://www.alza.cz/search.htm?exps=" + query },
+                    { name: "Datart", url: "https://www.datart.cz/vyhledavani?query=" + query },
+                    { name: "Planeo", url: "https://www.planeo.cz/vyhledavani?query=" + query }
+                ];
+                var links = document.createElement("div");
+                links.className = "store-links";
+                stores.forEach(function (store) {
+                    var link = document.createElement("a");
+                    link.href = store.url;
+                    link.target = "_blank";
+                    link.rel = "noopener noreferrer";
+                    link.className = "store-link";
+                    link.textContent = store.name + " ↗";
+                    link.setAttribute("aria-label", "Vyhledat " + name + " v obchodě " + store.name);
+                    links.appendChild(link);
+                });
+                return links;
+            }
+
+            function openPriceComparison(name) {
+                var url = "https://www.heureka.cz/?h%5Bfraze%5D=" + encodeURIComponent(name);
+                window.open(url, "_blank", "noopener,noreferrer");
+            }
+
+            function bindPriceComparison(container) {
+                container.addEventListener("dblclick", function (event) {
+                    var model = event.target.closest("[data-price-compare]");
+                    if (model) openPriceComparison(model.dataset.priceCompare);
+                });
+                container.addEventListener("keydown", function (event) {
+                    var model = event.target.closest("[data-price-compare]");
+                    if (model && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
+                        openPriceComparison(model.dataset.priceCompare);
+                    }
+                });
+            }
+
+            function findProduct(category, productId) {
+                return catalog[category].products.find(function (product) {
+                    return product.id === productId;
+                });
+            }
+
+            function updateCompatibility() {
+                var cpu = selections["Procesor"];
+                var board = selections["Základní deska"];
+                var ram = selections["Operační paměť"];
+                var cooler = selections["Chlazení procesoru"];
+                var messages = [];
+
+                if (cpu && board && cpu.socket && board.socket && cpu.socket !== board.socket) {
+                    messages.push("Procesor a základní deska mají rozdílný socket (" + cpu.socket + " / " + board.socket + ").");
+                }
+                if (ram && board && ram.memory && board.memory && ram.memory !== board.memory) {
+                    messages.push("Paměť " + ram.memory + " není kompatibilní s deskou pro " + board.memory + ".");
+                }
+                if (cpu && cooler && cooler.sockets && cooler.sockets.indexOf(cpu.socket) === -1) {
+                    messages.push("Vybraný chladič nepodporuje socket procesoru " + cpu.socket + ".");
+                }
+
+                var message = document.getElementById("compatibility-message");
+                if (messages.length) {
+                    message.textContent = messages.join(" ");
+                } else if (cpu && board && ram && cooler) {
+                    message.textContent = "Socket procesoru souhlasí s deskou i chladičem a typ RAM odpovídá desce. Rozměry a napájení je potřeba ověřit zvlášť.";
+                } else {
+                    message.textContent = "Po výběru procesoru, desky, chladiče a paměti zkontrolujeme základní kompatibilitu. Ostatní rozměry a napájení je potřeba ověřit zvlášť.";
+                }
+            }
+
+            function renderSummary() {
+                var selectedCount = categories.filter(function (category) {
+                    return Boolean(selections[category]);
+                }).length;
+                var total = categories.reduce(function (sum, category) {
+                    return sum + (selections[category] ? selections[category].price : 0);
+                }, 0);
+
+                document.getElementById("component-count").textContent = selectedCount + " z " + categories.length;
+                document.getElementById("progress-fill").style.width = (selectedCount / categories.length * 100) + "%";
+                document.getElementById("progress-label").textContent = selectedCount === 0
+                    ? "Začni výběrem komponent"
+                    : selectedCount === categories.length
+                        ? "Sestava je kompletní"
+                        : "Vybráno " + selectedCount + " ze " + categories.length + " komponent";
+                document.querySelector(".sum-price").textContent = formatPrice(total);
+                document.querySelector(".sum-caption").textContent = selectedCount
+                    ? "Orientační cena vybraných komponent"
+                    : "Vyber komponenty pro výpočet ceny";
+                document.getElementById("summary-progress").textContent = selectedCount
+                    ? selectedCount + " z " + categories.length + " komponent vybráno"
+                    : "Zatím prázdná sestava";
+                document.getElementById("finish-button").disabled = selectedCount !== categories.length;
+                document.getElementById("save-build-button").disabled = selectedCount !== categories.length;
+
+                var summaryItems = document.getElementById("summary-items");
+                summaryItems.replaceChildren();
+                categories.forEach(function (category) {
+                    var row = document.createElement("div");
+                    var name = document.createElement("span");
+                    var value = document.createElement("span");
+                    row.className = "summary-row";
+                    name.textContent = category;
+                    value.textContent = selections[category]
+                        ? formatPrice(selections[category].price)
+                        : "Čeká na výběr";
+                    row.append(name, value);
+                    summaryItems.appendChild(row);
+                });
+
+                document.querySelectorAll(".component-card").forEach(function (card) {
+                    var category = card.getAttribute("data-component");
+                    var selected = selections[category];
+                    var button = card.querySelector(".select-button");
+                    var description = card.querySelector(".component-copy p");
+                    if (!card.dataset.defaultDescription) {
+                        card.dataset.defaultDescription = description.textContent;
+                    }
+                    card.classList.toggle("is-selected", Boolean(selected));
+                    description.textContent = selected
+                        ? selected.name + " · " + formatPrice(selected.price)
+                        : card.dataset.defaultDescription;
+                    button.textContent = selected ? "Změnit výběr" : "Vybrat";
+                    button.setAttribute("aria-label", (selected ? "Změnit výběr: " : "Vybrat: ") + category);
+                });
+                updateCompatibility();
+                renderComponentTable();
+            }
+
+            function renderComponentTable() {
+                var table = document.getElementById("selected-components-table");
+                var total = categories.reduce(function (sum, category) {
+                    return sum + (selections[category] ? selections[category].price : 0);
+                }, 0);
+                table.replaceChildren();
+
+                categories.forEach(function (category) {
+                    var product = selections[category];
+                    var row = document.createElement("tr");
+                    var categoryCell = document.createElement("td");
+                    var modelCell = document.createElement("td");
+                    var specsCell = document.createElement("td");
+                    var priceCell = document.createElement("td");
+                    var sourceCell = document.createElement("td");
+                    categoryCell.className = "fw-semibold";
+                    categoryCell.textContent = category;
+                    if (product) {
+                        var image = document.createElement("img");
+                        image.className = "product-photo";
+                        image.style.width = "76px";
+                        image.style.height = "48px";
+                        image.alt = "Ilustrativní náhled: " + product.name;
+                        image.src = productImage(product, category);
+                        var modelName = document.createElement("button");
+                        modelName.type = "button";
+                        modelName.className = "product-model-link";
+                        modelName.dataset.priceCompare = product.name;
+                        modelName.title = "Dvojklikem zobrazíš porovnání cen na Heurece";
+                        modelName.textContent = product.name;
+                        modelName.setAttribute("aria-label", product.name + ". Dvojklikem otevřeš porovnání cen.");
+                        modelCell.append(image, modelName);
+                        specsCell.className = "template-muted";
+                        specsCell.textContent = product.specs.join(" · ");
+                        priceCell.textContent = formatPrice(product.price);
+                        priceCell.className = "text-end";
+                        sourceCell.className = "text-center";
+                        sourceCell.appendChild(createStoreLinks(product.name));
+                    } else {
+                        modelCell.textContent = "Nevybráno";
+                        specsCell.textContent = "—";
+                        priceCell.textContent = "—";
+                        sourceCell.textContent = "—";
+                    }
+                    row.append(categoryCell, modelCell, specsCell, priceCell, sourceCell);
+                    table.appendChild(row);
+                });
+                document.getElementById("table-total").textContent = "Celkem: " + formatPrice(total);
+                document.getElementById("table-total-footer").textContent = formatPrice(total);
+            }
+
+            function renderCatalog(category) {
+                document.getElementById("dialog-title").textContent = category;
+                document.getElementById("dialog-description").textContent =
+                    "Vyber položku do sestavy. Nový výběr nahradí předchozí komponentu v této kategorii.";
+                var productList = document.getElementById("catalog-products");
+                productList.replaceChildren();
+
+                catalog[category].products.forEach(function (product) {
+                    var card = document.createElement("article");
+                    var kicker = document.createElement("div");
+                    var image = document.createElement("img");
+                    var name = document.createElement("h3");
+                    var specs = document.createElement("div");
+                    var bottom = document.createElement("div");
+                    var price = document.createElement("span");
+                    var button = document.createElement("button");
+                    var isSelected = selections[category] && selections[category].id === product.id;
+
+                    card.className = "product-card" + (isSelected ? " is-selected" : "");
+                    kicker.className = "product-kicker";
+                    kicker.textContent = isSelected ? "Aktuálně vybráno" : category;
+                    image.className = "product-photo";
+                    image.src = productImage(product, category);
+                    image.alt = "Ilustrativní vyobrazení " + product.name;
+                    name.textContent = product.name;
+                    name.dataset.priceCompare = product.name;
+                    name.title = "Dvojklikem zobrazíš porovnání cen na Heurece";
+                    name.tabIndex = 0;
+                    name.setAttribute("role", "link");
+                    name.setAttribute("aria-label", product.name + ". Dvojklikem otevřeš porovnání cen.");
+                    specs.className = "product-specs";
+                    specs.textContent = product.specs.join(" · ");
+                    bottom.className = "product-bottom";
+                    price.className = "product-price";
+                    price.textContent = formatPrice(product.price);
+                    button.className = "product-pick";
+                    button.type = "button";
+                    button.dataset.productId = product.id;
+                    button.textContent = isSelected ? "Vybráno" : "Vybrat";
+                    button.disabled = Boolean(isSelected);
+                    bottom.append(price, button);
+                    card.append(kicker, image, name, specs, bottom);
+                    card.appendChild(createStoreLinks(product.name));
+                    productList.appendChild(card);
+                });
+                dialog.showModal();
+            }
+
+            function allBuildCategories() {
+                return fixedBuildCategories.concat(customBuildCategories);
+            }
+
+            function populateCategorySelect(select, includeAll) {
+                var previous = select.value;
+                select.replaceChildren();
+                if (includeAll) {
+                    var allOption = document.createElement("option");
+                    allOption.value = "";
+                    allOption.textContent = "Všechny kategorie";
+                    select.appendChild(allOption);
+                }
+                allBuildCategories().forEach(function (category) {
+                    var option = document.createElement("option");
+                    option.value = category;
+                    option.textContent = category;
+                    select.appendChild(option);
+                });
+                if (previous && allBuildCategories().indexOf(previous) !== -1) {
+                    select.value = previous;
+                } else if (!includeAll) {
+                    select.value = "Ostatní";
+                }
+            }
+
+            function renderBuildCategories() {
+                var buildCategorySelect = document.getElementById("build-category");
+                var buildFilter = document.getElementById("build-category-filter");
+                populateCategorySelect(buildCategorySelect, false);
+                populateCategorySelect(buildFilter, true);
+
+                var tags = document.getElementById("category-tags");
+                tags.replaceChildren();
+                allBuildCategories().forEach(function (category) {
+                    var chip = document.createElement("span");
+                    var label = document.createElement("span");
+                    chip.className = "category-chip";
+                    label.textContent = category;
+                    chip.appendChild(label);
+                    if (customBuildCategories.indexOf(category) !== -1) {
+                        var remove = document.createElement("button");
+                        remove.type = "button";
+                        remove.textContent = "×";
+                        remove.setAttribute("aria-label", "Odebrat kategorii " + category);
+                        remove.dataset.removeCategory = category;
+                        chip.appendChild(remove);
+                    }
+                    tags.appendChild(chip);
+                });
+            }
+
+            function renderOfficePresets() {
+                var container = document.getElementById("office-presets");
+                container.replaceChildren();
+                officePresets.forEach(function (preset) {
+                    var card = document.createElement("article");
+                    var tag = document.createElement("span");
+                    var heading = document.createElement("h3");
+                    var description = document.createElement("p");
+                    var button = document.createElement("button");
+                    card.className = "office-card";
+                    tag.className = "office-tag";
+                    tag.textContent = "Kancelářská";
+                    heading.textContent = preset.name;
+                    description.textContent = preset.description;
+                    button.className = "template-button";
+                    button.type = "button";
+                    button.textContent = "Použít tento návrh";
+                    button.dataset.officePreset = preset.id;
+                    card.append(tag, heading, description, button);
+                    container.appendChild(card);
+                });
+            }
+
+            function renderSampleBuilds() {
+                var container = document.getElementById("sample-builds");
+                container.replaceChildren();
+                sampleBuilds.forEach(function (preset) {
+                    var card = document.createElement("article");
+                    var tag = document.createElement("span");
+                    var heading = document.createElement("h3");
+                    var description = document.createElement("p");
+                    var components = document.createElement("p");
+                    var price = document.createElement("p");
+                    var note = document.createElement("p");
+                    var button = document.createElement("button");
+                    var total;
+                    var featuredCategories = ["Procesor", "Grafická karta", "Operační paměť", "Úložiště"];
+
+                    total = categories.reduce(function (sum, category) {
+                        var product = findProduct(category, preset.components[category]);
+                        return sum + (product ? product.price : 0);
+                    }, 0);
+
+                    card.className = "office-card";
+                    tag.className = "office-tag";
+                    tag.textContent = preset.category;
+                    heading.textContent = preset.name;
+                    description.textContent = preset.description;
+                    components.className = "template-muted";
+                    components.textContent = featuredCategories.map(function (category) {
+                        var product = findProduct(category, preset.components[category]);
+                        return product ? category + ": " + product.name : "";
+                    }).filter(Boolean).join(" · ");
+                    price.className = "sample-build-price";
+                    price.textContent = "Orientačně " + formatPrice(total);
+                    note.className = "sample-build-note";
+                    note.textContent = preset.category === "Serverová"
+                        ? "Domácí testovací server; pro nepřetržitý provoz zvaž ECC a NAS/serverové disky."
+                        : "Ukázkové katalogové ceny.";
+                    button.className = "template-button";
+                    button.type = "button";
+                    button.textContent = "Načíst do konfigurátoru";
+                    button.dataset.sampleBuild = preset.id;
+                    card.append(tag, heading, description, components, price, note, button);
+                    container.appendChild(card);
+                });
+            }
+
+            function applyPresetComponents(preset, buildCategory) {
+                var nextSelections = {};
+                for (var i = 0; i < categories.length; i++) {
+                    var componentCategory = categories[i];
+                    var product = findProduct(componentCategory, preset.components[componentCategory]);
+                    if (!product) {
+                        showToast("Návrh neobsahuje platnou položku: " + componentCategory + ".");
+                        return;
+                    }
+                    nextSelections[componentCategory] = product;
+                }
+                selections = nextSelections;
+                document.getElementById("build-name").value = preset.name;
+                document.getElementById("build-category").value = buildCategory;
+                document.getElementById("build-customer").value = preset.customer;
+                document.getElementById("build-situation").value = preset.situation;
+                document.getElementById("build-priorities").value = preset.priorities;
+                renderSummary();
+                showToast("Návrh „" + preset.name + "“ je připravený k úpravám.");
+                document.getElementById("components-title").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            function applyOfficePreset(presetId) {
+                var preset = officePresets.find(function (item) { return item.id === presetId; });
+                if (!preset) {
+                    showToast("Tento kancelářský návrh se nepodařilo načíst.");
+                    return;
+                }
+                applyPresetComponents(preset, "Kancelářská");
+            }
+
+            function applySampleBuild(presetId) {
+                var preset = sampleBuilds.find(function (item) { return item.id === presetId; });
+                if (!preset) {
+                    showToast("Tuto ukázkovou sestavu se nepodařilo načíst.");
+                    return;
+                }
+                applyPresetComponents(preset, preset.category);
+            }
+
+            function appendBuildDetails(build, parent) {
+                var details = document.createElement("details");
+                var summary = document.createElement("summary");
+                var responsive = document.createElement("div");
+                var table = document.createElement("table");
+                var head = document.createElement("thead");
+                var body = document.createElement("tbody");
+                summary.textContent = "Zobrazit komponenty a parametry";
+                responsive.className = "table-responsive";
+                table.className = "table-custom";
+                head.innerHTML = "<tr><th>Komponenta</th><th>Model</th><th>Parametry</th><th>Cena</th><th>Obchody</th></tr>";
+                (build.components || []).forEach(function (item) {
+                    var row = document.createElement("tr");
+                    [item.category, item.name, (item.specs || []).join(" · "), formatPrice(item.price)].forEach(function (value) {
+                        var cell = document.createElement("td");
+                        cell.textContent = value;
+                        row.appendChild(cell);
+                    });
+                    var sources = document.createElement("td");
+                    sources.appendChild(createStoreLinks(item.name));
+                    row.appendChild(sources);
+                    body.appendChild(row);
+                });
+                table.append(head, body);
+                responsive.appendChild(table);
+                details.append(summary, responsive);
+                parent.appendChild(details);
+            }
+
+            function renderSavedBuilds() {
+                var container = document.getElementById("saved-builds-list");
+                var selectedCategory = document.getElementById("build-category-filter").value;
+                container.replaceChildren();
+                var visibleBuilds = savedBuilds.filter(function (build) {
+                    return !selectedCategory || build.category === selectedCategory;
+                });
+                if (!visibleBuilds.length) {
+                    var empty = document.createElement("div");
+                    empty.className = "build-empty";
+                    empty.textContent = savedBuilds.length
+                        ? "V této kategorii zatím žádné sestavy nejsou."
+                        : "Zatím tu nejsou žádné uložené sestavy. Sestav počítač a ulož ho tlačítkem v přehledu.";
+                    container.appendChild(empty);
+                    return;
+                }
+
+                visibleBuilds.forEach(function (build) {
+                    var card = document.createElement("article");
+                    var head = document.createElement("div");
+                    var identity = document.createElement("div");
+                    var heading = document.createElement("h3");
+                    var intro = document.createElement("p");
+                    var categorySelect = document.createElement("select");
+                    var meta = document.createElement("p");
+                    var actions = document.createElement("div");
+                    var loadButton = document.createElement("button");
+                    var deleteButton = document.createElement("button");
+                    card.className = "glass-card saved-build";
+                    head.className = "saved-build-head";
+                    heading.textContent = build.name;
+                    intro.textContent = [build.customer, build.situation, build.priorities].filter(Boolean).join(" · ") || "Bez úvodního popisu.";
+                    identity.append(heading, intro);
+                    categorySelect.className = "build-category-select";
+                    categorySelect.dataset.buildCategoryId = build.id;
+                    allBuildCategories().forEach(function (category) {
+                        var option = document.createElement("option");
+                        option.value = category;
+                        option.textContent = category;
+                        categorySelect.appendChild(option);
+                    });
+                    categorySelect.value = allBuildCategories().indexOf(build.category) !== -1 ? build.category : "Ostatní";
+                    head.append(identity, categorySelect);
+                    meta.className = "template-muted";
+                    meta.textContent = "Cena: " + formatPrice(build.total) + " · Uloženo: " + new Date(build.createdAt).toLocaleDateString("cs-CZ") + " · " + (build.components || []).length + " komponent";
+                    actions.className = "saved-build-actions";
+                    loadButton.className = "template-button template-button-outline";
+                    loadButton.type = "button";
+                    loadButton.dataset.action = "load";
+                    loadButton.dataset.buildId = build.id;
+                    loadButton.textContent = "Načíst do konfigurátoru";
+                    deleteButton.className = "template-button template-button-danger";
+                    deleteButton.type = "button";
+                    deleteButton.dataset.action = "delete";
+                    deleteButton.dataset.buildId = build.id;
+                    deleteButton.textContent = "Smazat";
+                    actions.append(loadButton, deleteButton);
+                    card.append(head, meta, actions);
+                    appendBuildDetails(build, card);
+                    container.appendChild(card);
+                });
+            }
+
+            function saveCurrentBuild() {
+                if (categories.some(function (category) { return !selections[category]; })) {
+                    showToast("Nejdřív vyber komponenty ve všech kategoriích.");
+                    return;
+                }
+                var components = categories.map(function (category) {
+                    var product = selections[category];
+                    return {
+                        category: category,
+                        id: product.id,
+                        name: product.name,
+                        price: product.price,
+                        specs: product.specs.slice()
+                    };
+                });
+                var build = {
+                    id: "build-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+                    name: document.getElementById("build-name").value.trim() || "Moje sestava",
+                    category: document.getElementById("build-category").value || "Ostatní",
+                    customer: document.getElementById("build-customer").value.trim(),
+                    situation: document.getElementById("build-situation").value.trim(),
+                    priorities: document.getElementById("build-priorities").value.trim(),
+                    total: components.reduce(function (sum, component) { return sum + component.price; }, 0),
+                    components: components,
+                    createdAt: new Date().toISOString()
+                };
+                savedBuilds.unshift(build);
+                if (!persistBuildData()) {
+                    savedBuilds.shift();
+                    return;
+                }
+                renderSavedBuilds();
+                showToast("Sestava „" + build.name + "“ byla uložena.");
+                document.getElementById("vsechny-sestavy").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            function loadSavedBuild(buildId) {
+                var build = savedBuilds.find(function (item) { return item.id === buildId; });
+                if (!build) {
+                    showToast("Uloženou sestavu se nepodařilo najít.");
+                    return;
+                }
+                var nextSelections = {};
+                (build.components || []).forEach(function (item) {
+                    var product = findProduct(item.category, item.id);
+                    if (product) nextSelections[item.category] = product;
+                });
+                selections = nextSelections;
+                document.getElementById("build-name").value = build.name || "";
+                document.getElementById("build-category").value = allBuildCategories().indexOf(build.category) !== -1 ? build.category : "Ostatní";
+                document.getElementById("build-customer").value = build.customer || "";
+                document.getElementById("build-situation").value = build.situation || "";
+                document.getElementById("build-priorities").value = build.priorities || "";
+                renderSummary();
+                showToast("Načtena sestava „" + build.name + "“.");
+                document.getElementById("sestava").scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+
+            function initializeStoredData() {
+                customBuildCategories = readStoredArray(categoryStorageKey, [], "Vlastní kategorie se nepodařilo načíst.");
+                customBuildCategories = customBuildCategories.filter(function (item, index, list) {
+                    return typeof item === "string" && item.trim() && fixedBuildCategories.indexOf(item) === -1 && list.indexOf(item) === index;
+                });
+                savedBuilds = readStoredArray(buildsStorageKey, [], "Uložené sestavy se nepodařilo načíst.");
+                savedBuilds = savedBuilds.filter(function (item) {
+                    return item && typeof item.id === "string" && Array.isArray(item.components);
+                });
+            }
+
+            initializeStoredData();
+            renderBuildCategories();
+            renderOfficePresets();
+            renderSampleBuilds();
+            renderSavedBuilds();
+
+            document.querySelectorAll("[data-category]").forEach(function (button) {
+                button.addEventListener("click", function () {
+                    renderCatalog(button.getAttribute("data-category"));
+                });
+            });
+
+            document.getElementById("catalog-products").addEventListener("click", function (event) {
+                var button = event.target.closest("[data-product-id]");
+                if (!button) return;
+                var productId = button.getAttribute("data-product-id");
+                var category = document.getElementById("dialog-title").textContent;
+                var product = findProduct(category, productId);
+                if (!product) {
+                    showToast("Tuto komponentu se nepodařilo vybrat.");
+                    return;
+                }
+                selections[category] = product;
+                dialog.close();
+                renderSummary();
+                showToast("Přidáno: " + product.name);
+            });
+
+            bindPriceComparison(document.getElementById("selected-components-table"));
+            bindPriceComparison(document.getElementById("catalog-products"));
+
+            document.getElementById("dialog-close").addEventListener("click", function () {
+                dialog.close();
+            });
+            dialog.addEventListener("click", function (event) {
+                if (event.target === dialog) dialog.close();
+            });
+
+            document.getElementById("office-presets").addEventListener("click", function (event) {
+                var button = event.target.closest("[data-office-preset]");
+                if (button) applyOfficePreset(button.dataset.officePreset);
+            });
+
+            document.getElementById("sample-builds").addEventListener("click", function (event) {
+                var button = event.target.closest("[data-sample-build]");
+                if (button) applySampleBuild(button.dataset.sampleBuild);
+            });
+
+            document.getElementById("save-build-button").addEventListener("click", saveCurrentBuild);
+
+            document.getElementById("category-form").addEventListener("submit", function (event) {
+                event.preventDefault();
+                var input = document.getElementById("new-category-name");
+                var name = input.value.trim();
+                if (!name) {
+                    showToast("Zadej název nové kategorie.");
+                    input.focus();
+                    return;
+                }
+                var duplicate = allBuildCategories().some(function (category) {
+                    return category.toLocaleLowerCase("cs-CZ") === name.toLocaleLowerCase("cs-CZ");
+                });
+                if (duplicate) {
+                    showToast("Tato kategorie už existuje.");
+                    return;
+                }
+                customBuildCategories.push(name);
+                if (!persistBuildData()) {
+                    customBuildCategories.pop();
+                    return;
+                }
+                input.value = "";
+                renderBuildCategories();
+                renderSavedBuilds();
+                showToast("Kategorie „" + name + "“ byla vytvořena.");
+            });
+
+            document.getElementById("category-tags").addEventListener("click", function (event) {
+                var button = event.target.closest("[data-remove-category]");
+                if (!button) return;
+                var category = button.dataset.removeCategory;
+                var previousCategories = customBuildCategories.slice();
+                var previousBuildCategories = savedBuilds.map(function (build) { return build.category; });
+                customBuildCategories = customBuildCategories.filter(function (item) { return item !== category; });
+                savedBuilds.forEach(function (build) {
+                    if (build.category === category) build.category = "Ostatní";
+                });
+                if (!persistBuildData()) {
+                    customBuildCategories = previousCategories;
+                    savedBuilds.forEach(function (build, index) { build.category = previousBuildCategories[index]; });
+                    return;
+                }
+                renderBuildCategories();
+                renderSavedBuilds();
+                showToast("Kategorie odstraněna; její sestavy jsou nyní v kategorii Ostatní.");
+            });
+
+            document.getElementById("build-category-filter").addEventListener("change", renderSavedBuilds);
+            document.getElementById("saved-builds-list").addEventListener("change", function (event) {
+                var select = event.target.closest("[data-build-category-id]");
+                if (!select) return;
+                var build = savedBuilds.find(function (item) { return item.id === select.dataset.buildCategoryId; });
+                if (!build) return;
+                var previousCategory = build.category;
+                build.category = select.value;
+                if (!persistBuildData()) {
+                    build.category = previousCategory;
+                    select.value = previousCategory;
+                    return;
+                }
+                renderSavedBuilds();
+                showToast("Kategorie sestavy byla změněna.");
+            });
+
+            document.getElementById("saved-builds-list").addEventListener("click", function (event) {
+                var button = event.target.closest("[data-action]");
+                if (!button) return;
+                var buildId = button.dataset.buildId;
+                if (button.dataset.action === "load") {
+                    loadSavedBuild(buildId);
+                    return;
+                }
+                if (button.dataset.action === "delete") {
+                    var previousBuilds = savedBuilds;
+                    savedBuilds = savedBuilds.filter(function (item) { return item.id !== buildId; });
+                    if (!persistBuildData()) {
+                        savedBuilds = previousBuilds;
+                        return;
+                    }
+                    renderSavedBuilds();
+                    showToast("Sestava byla odstraněna.");
+                }
+            });
+
+            document.getElementById("reset-button").addEventListener("click", function () {
+                var hadSelections = Object.keys(selections).length > 0;
+                selections = {};
+                renderSummary();
+                showToast(hadSelections ? "Sestava byla vymazána." : "Sestava už je prázdná.");
+            });
+            document.getElementById("finish-button").addEventListener("click", function () {
+                var total = categories.reduce(function (sum, category) {
+                    return sum + selections[category].price;
+                }, 0);
+                showToast("Sestava je hotová · " + formatPrice(total));
+            });
+            renderSummary();
+
+            var canvas = document.getElementById("network-bg");
+            var context = canvas.getContext("2d");
+            if (context && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                var particles = [];
+                var canvasWidth = 0;
+                var canvasHeight = 0;
+                function resizeNetwork() {
+                    var ratio = Math.min(window.devicePixelRatio || 1, 2);
+                    canvasWidth = window.innerWidth;
+                    canvasHeight = window.innerHeight;
+                    canvas.width = canvasWidth * ratio;
+                    canvas.height = canvasHeight * ratio;
+                    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+                    var count = Math.min(75, Math.floor(canvasWidth * canvasHeight / 22000));
+                    particles = Array.from({ length: count }, function () {
+                        return {
+                            x: Math.random() * canvasWidth,
+                            y: Math.random() * canvasHeight,
+                            vx: (Math.random() - .5) * .28,
+                            vy: (Math.random() - .5) * .28,
+                            radius: Math.random() * 1.5 + .7
+                        };
+                    });
+                }
+                function drawNetwork() {
+                    context.clearRect(0, 0, canvasWidth, canvasHeight);
+                    particles.forEach(function (particle, index) {
+                        particle.x += particle.vx;
+                        particle.y += particle.vy;
+                        if (particle.x < 0 || particle.x > canvasWidth) particle.vx *= -1;
+                        if (particle.y < 0 || particle.y > canvasHeight) particle.vy *= -1;
+                        context.beginPath();
+                        context.arc(particle.x, particle.y, particle.radius, 0, Math.PI * 2);
+                        context.fillStyle = "rgba(56,189,248,.45)";
+                        context.fill();
+                        for (var next = index + 1; next < particles.length; next++) {
+                            var other = particles[next];
+                            var distance = Math.hypot(particle.x - other.x, particle.y - other.y);
+                            if (distance < 125) {
+                                context.beginPath();
+                                context.moveTo(particle.x, particle.y);
+                                context.lineTo(other.x, other.y);
+                                context.strokeStyle = "rgba(56,189,248," + (.16 * (1 - distance / 125)) + ")";
+                                context.stroke();
+                            }
+                        }
+                    });
+                    window.requestAnimationFrame(drawNetwork);
+                }
+                window.addEventListener("resize", resizeNetwork);
+                resizeNetwork();
+                drawNetwork();
+            }
+        }());
+    </script>
+    <script>
+        var interviewBuilds = {
+            build1: {
+                id: "build1",
+                navLabel: "1. Jitka Novakova",
+                pageBadge: "Page 02 • Tým 1",
+                teamLabel: "Tým 1",
+                title: "Univerzální Domácí PC - Jitka Novakova",
+                summary: "Domácí počítač s osmijádrovým procesorem, integrovanou grafikou a 1TB SSD.",
+                customer: "Jitka Novakova, uživatelka domácího počítače.",
+                situation: "Domácí sestava s integrovanou grafikou, 1TB SSD a Windows 11 Pro. Rozpočet 18 500 Kč zůstává původní; ceny komponent jsou orientační.",
+                budget: 18500,
+                warning: "Pozor na kompatibilitu: procesor AMD Ryzen 7 5700G používá socket AM4, ale deska ASUS PRIME B760-PLUS D4 je pro Intel socket LGA1700. Patriot SO-DIMM je navíc paměťový modul do notebooku, zatímco tato desktopová deska používá moduly DIMM. Tuto sestavu nelze v uvedené podobě sestavit.",
+                parts: [
+                    { part: "Procesor (CPU)", model: "AMD Ryzen 7 5700G", info: "8 jader, socket AM4 a integrovaná grafika AMD Radeon Vega 8", price: 3890, url: "https://www.alza.cz/search.htm?exps=AMD%20Ryzen%207%205700G" },
+                    { part: "Základní deska", model: "ASUS PRIME B760-PLUS D4", info: "Deska Intel B760, socket LGA1700, DDR4, 4× DIMM, M.2 a HDMI", price: 2990, url: "https://www.alza.cz/search.htm?exps=ASUS%20PRIME%20B760-PLUS%20D4" },
+                    { part: "Operační paměť", model: "Patriot SO-DIMM 16 GB DDR4 3200 MHz", info: "16 GB SO-DIMM; formát pro notebooky, ne pro desktopové DIMM sloty", price: 900, url: "https://www.alza.cz/search.htm?exps=Patriot%20SO-DIMM%2016GB%20DDR4%203200" },
+                    { part: "Operační paměť", model: "G.Skill 8 GB DDR4 3200 MHz", info: "8 GB DDR4 paměťový modul", price: 550, url: "https://www.alza.cz/search.htm?exps=G.Skill%208GB%20DDR4%203200" },
+                    { part: "Grafická karta (GPU)", model: "Žádná – využívá se integrovaná grafika", info: "Samostatná grafická karta není součástí sestavy; obraz zajišťuje grafika v procesoru.", price: 0, url: null },
+                    { part: "SSD úložiště", model: "Apacer AS350X 1 TB", info: "1TB SATA SSD", price: 1550, url: "https://www.alza.cz/search.htm?exps=Apacer%20AS350X%201TB" },
+                    { part: "Zdroj (PSU)", model: "ADATA XPG Pylon 250 W", info: "Napájecí zdroj ADATA XPG Pylon, 250 W", price: 1100, url: "https://www.alza.cz/search.htm?exps=ADATA%20XPG%20Pylon%20250W" },
+                    { part: "Chladič CPU", model: "ARCTIC Freezer 36 Black", info: "Černý chladič pro AMD AM4, 120mm ventilátor až 1800 RPM", price: 1090, url: "https://www.alza.cz/search.htm?exps=ARCTIC%20Freezer%2036%20Black" },
+                    { part: "PC skříň", model: "Darkflash DS900G Black", info: "Černá počítačová skříň Darkflash DS900G", price: 2190, url: "https://www.alza.cz/search.htm?exps=Darkflash%20DS900G%20Black" },
+                    { part: "Operační systém", model: "Microsoft Windows 11 Pro", info: "Operační systém Microsoft Windows 11 Pro", price: 4490, url: "https://www.alza.cz/search.htm?exps=Microsoft%20Windows%2011%20Pro" }
+                ]
+            },
+            build2: {
+                id: "build2",
+                navLabel: "2. Honza Beran",
+                pageBadge: "Page 03 • Tým 2 (Honza Beran)",
+                teamLabel: "Tým 2",
+                title: "Herní PC – Honza Beran",
+                summary: "Herní sestava s rozpočtem 50 000 Kč na CS2, Fortnite, Valorant a Cyberpunk 2077 ve 1440p.",
+                customer: "Honza Beran (16 let), student a hráč (CS2, Fortnite, Valorant, občas Cyberpunk 2077; nestreamuje).",
+                situation: "Rozpočet 50 000 Kč. Má 27\" monitor (1440p, 165 Hz) a starší 1TB M.2 NVMe SSD (chce celkem alespoň 2 TB). PC bude v pokoji na spaní (nesmí hučet), připojení kabelem, chce Windows 11 Home a upgrade GPU za 2–3 roky.",
+                budget: 50000,
+                warning: "Pozor na kompatibilitu: procesor AMD Ryzen 7 9800X3D používá socket AM5, ale uvedená základní deska ASUS PRIME B760-PLUS D4 je platforma Intel LGA1700. Tyto díly nejsou kompatibilní.",
+                parts: [
+                    { part: "Procesor (CPU)", model: "AMD Ryzen 7 9800X3D", info: "Herní procesor s technologií 3D V-Cache pro vysoké FPS", price: 9790, url: "https://www.alza.cz/amd-ryzen-7-9800x3d-d12671823.htm" },
+                    { part: "Základní deska", model: "ASUS PRIME B760-PLUS D4", info: "Základní deska dle zadání skupiny (platforma Intel LGA1700)", price: 3649, url: "https://www.alza.cz/asus-prime-b760-plus-d4-d7599605.htm" },
+                    { part: "Paměť RAM", model: "G.SKILL 32GB KIT DDR4 3200MHz CL16 Gaming series Aegis", info: "32 GB paměti dle zadání skupiny", price: 6399, url: "https://www.alza.cz/g-skill-32gb-kit-ddr4-3200mhz-cl16-gaming-series-aegis-d5683232.htm" },
+                    { part: "Grafická karta (GPU)", model: "GIGABYTE GeForce RTX 5050 WINDFORCE OC 8G", info: "Grafická karta dle zadání skupiny", price: 9990, url: "https://www.alza.cz/graficke-karty/18842862.htm#f&cst=null&cud=0&pg=1&prod=&par21763=21763-239800192" },
+                    { part: "Úložiště (SSD)", model: "WD Blue SN5100 NVMe SSD 2 TB", info: "2 TB navíc ke stávajícímu 1TB disku zákazníka", price: 7799, url: "https://www.alza.cz/ssd-disky/wd-blue/18845887-v3499.htm" },
+                    { part: "Zdroj (PSU)", model: "MSI MPG A1250GS PCIE5", info: "Výkonný zdroj s rezervou pro budoucí upgrade GPU", price: 3299, url: "https://www.alza.cz/zdroje-do-pc/msi/18849164-v1684.htm" },
+                    { part: "Chlazení CPU", model: "be quiet! PURE ROCK PRO 3 BLACK", info: "Tiché chlazení vhodné do pokoje na spaní", price: 1149, url: "https://www.alza.cz/chladice-na-procesor/be-quiet/18842846-v10490.htm" },
+                    { part: "Skříň", model: "Montech XR BLACK", info: "Černá skříň se skleněnou bočnicí a jemným RGB", price: 1499, url: "https://www.alza.cz/montech-xr-black-d12445579.htm" },
+                    { part: "Operační systém", model: "Microsoft Windows 11 Home (CZ, USB)", info: "Požadovaný operační systém Windows 11 Home", price: 3490, url: "https://www.alza.cz/microsoft-windows-11-home-cz-usb-d6975427.htm" },
+                    { part: "Doplňky a periferie", model: "MAONO PD200XS – mikrofon", info: "Mikrofon dle zadání skupiny", price: 1659, url: "https://www.alza.cz/maono-pd200xs-cerny-d7955753.htm" }
+                ]
+            },
+            build3: {
+                id: "build3",
+                navLabel: "3. Petr Svoboda",
+                pageBadge: "Page 04 • Tým 3",
+                teamLabel: "Tým 3",
+                title: "Tiché kancelářské úložiště - Petr Svoboda",
+                summary: "Kancelářská sestava s dvojicí 4TB disků pro ukládání dat, SSD systémovým diskem a záložním napájením.",
+                customer: "Petr Svoboda, uživatel kancelářské sestavy a úložiště.",
+                situation: "Tichá kancelářská sestava s Linuxem, dvěma 4TB disky pro data a UPS pro záložní napájení. Rozpočet 15 000 Kč zůstává původní; ceny komponent jsou pouze orientační.",
+                budget: 15000,
+                parts: [
+                    { part: "Procesor (CPU)", model: "AMD Ryzen 5 5600 (TRAY)", info: "6jádrový procesor pro socket AM4, varianta TRAY", price: 2490, url: "https://www.alza.cz/search.htm?exps=AMD%20Ryzen%205%205600%20TRAY" },
+                    { part: "Základní deska", model: "ASRock B550M-HDV", info: "Micro-ATX základní deska s čipsetem B550 pro socket AM4", price: 1490, url: "https://www.alza.cz/search.htm?exps=ASRock%20B550M-HDV" },
+                    { part: "Paměť RAM", model: "Kingston Server Premier 16 GB", info: "16 GB paměti řady Kingston Server Premier", price: 1990, url: "https://www.alza.cz/search.htm?exps=Kingston%20Server%20Premier%2016GB" },
+                    { part: "Grafická karta (GPU)", model: "ASUS GeForce GT 710 2 GB", info: "Grafická karta s 2 GB paměti", price: 1490, url: "https://www.alza.cz/search.htm?exps=ASUS%20GeForce%20GT%20710%202GB" },
+                    { part: "SSD úložiště", model: "GOODRAM PX600 Gen 4 512 GB SSD", info: "512GB NVMe SSD pro systém a aplikace", price: 990, url: "https://www.alza.cz/search.htm?exps=GOODRAM%20PX600%20512GB" },
+                    { part: "Datové úložiště", model: "Seagate IronWolf 4 TB (2×)", info: "Dva 4TB disky určené pro úložiště dat", price: 6580, url: "https://www.alza.cz/search.htm?exps=Seagate%20IronWolf%204TB" },
+                    { part: "Zdroj (PSU)", model: "Chieftec BBS-500S Core 500 W", info: "Napájecí zdroj Chieftec s výkonem 500 W", price: 1290, url: "https://www.alza.cz/search.htm?exps=Chieftec%20BBS-500S%20Core%20500W" },
+                    { part: "Chladič CPU", model: "Endorfy Fera", info: "Vzduchový chladič procesoru řady Endorfy Fera", price: 990, url: "https://www.alza.cz/search.htm?exps=Endorfy%20Fera" },
+                    { part: "PC skříň", model: "In Win EFS052 černá", info: "Černá počítačová skříň In Win EFS052", price: 1390, url: "https://www.alza.cz/search.htm?exps=In%20Win%20EFS052%20cerna" },
+                    { part: "Operační systém", model: "Linux", info: "Linux; konkrétní distribuce není určena. Bez licenční ceny.", price: 0, url: "https://www.linux.org/" },
+                    { part: "Záložní napájení (UPS)", model: "CyberPower PFC SineWave LCD GP 900 VA / 540 W", info: "UPS s čistou sinusovkou, výkon 900 VA / 540 W", price: 4490, url: "https://www.alza.cz/search.htm?exps=CyberPower%20PFC%20SineWave%20LCD%20GP%20900VA%20540W" }
+                ]
+            },
+            build4: {
+                id: "build4",
+                navLabel: "4. Matin Dvorak",
+                pageBadge: "Page 05 • Tým 4",
+                teamLabel: "Tým 4",
+                title: "Pracovní stanice na střih videa a 3D - Matin Dvorak",
+                summary: "Vyšší výpočetní výkon, 20jádrový procesor a 2TB rychlé úložiště pro střih 4K videí.",
+                customer: "Matin Dvorak, nezávislý kameraman, střihač a začínající 3D grafik.",
+                situation: "Stříhá 4K záznamy v DaVinci Resolve a renderuje scény v Blenderu. Potřebuje silný procesor, kartu NVIDIA s akcelerací a velké rychlé SSD, limit je kolem 40 000 Kč.",
+                budget: 40000,
+                parts: [
+                    { part: "Procesor (CPU)", model: "Intel Core i7-14700F", info: "20 jader / 28 vláken, Boost až 5,4 GHz, socket LGA 1700", price: 7999, url: "https://www.alza.cz/intel-core-i7-14700f-d8574512.htm" },
+                    { part: "Chladič CPU", model: "Endorfy Fortis 5", info: "Věžový chladič se 140mm tichým ventilátorem Fluctus", price: 999, url: "https://www.alza.cz/endorfy-fortis-5-d7617318.htm" },
+                    { part: "Grafická karta (GPU)", model: "ASUS DUAL GeForce RTX 4070 SUPER O12G", info: "12 GB GDDR6X, CUDA jádra a NVENC pro střih a 3D", price: 16490, url: "https://www.alza.cz/asus-dual-geforce-rtx-4070-super-o12g-d9358239.htm" },
+                    { part: "SSD úložiště", model: "WD_BLACK SN850X NVMe SSD 2TB", info: "2 TB rychlého PCIe 4.0 prostoru na rozpracované projekty", price: 4190, url: "https://www.alza.cz/wd_black-sn850x-nvme-ssd-powered-by-sandisk-2-tb-d7362337.htm" },
+                    { part: "Zdroj (PSU)", model: "Corsair RM750e", info: "750 W, 80 PLUS Gold, modulární kabeláž", price: 2690, url: "https://www.alza.cz/corsair-rm750e-d7742779.htm" },
+                    { part: "PC skříň", model: "Endorfy Signum 300 Air Black", info: "Prostorná ATX skříň s dobrým průtokem vzduchu", price: 1590, url: "https://www.alza.cz/endorfy-signum-300-air-black-d7617312.htm" }
+                ]
+            }
+        };
+
+        function formatInterviewPrice(amount) {
+            return amount.toLocaleString("cs-CZ") + " Kč";
+        }
+
+        function interviewTotal(parts) {
+            return parts.reduce(function (sum, part) { return sum + part.price; }, 0);
+        }
+
+        function renderInterviewCards() {
+            var container = document.getElementById("cards-container");
+            container.replaceChildren();
+            Object.keys(interviewBuilds).forEach(function (key) {
+                var build = interviewBuilds[key];
+                var column = document.createElement("div");
+                var card = document.createElement("div");
+                var body = document.createElement("div");
+                var identity = document.createElement("div");
+                var badge = document.createElement("span");
+                var total = document.createElement("span");
+                var heading = document.createElement("h2");
+                var summary = document.createElement("p");
+                var button = document.createElement("button");
+                column.className = "col-md-6 col-xl-4";
+                card.className = "card glass-card team-card h-100 p-3";
+                body.className = "card-body d-flex flex-column";
+                identity.className = "d-flex justify-content-between align-items-center mb-2";
+                badge.className = "badge bg-warning text-dark";
+                badge.textContent = build.teamLabel;
+                total.className = "text-info fw-semibold small";
+                total.textContent = formatInterviewPrice(interviewTotal(build.parts));
+                heading.className = "card-title fw-bold h4";
+                heading.textContent = build.title;
+                summary.className = "card-text team-summary small flex-grow-1";
+                summary.textContent = build.summary;
+                button.className = "btn btn-outline-info w-100 mt-3";
+                button.type = "button";
+                button.dataset.view = key;
+                button.textContent = "Otevřít sestavu →";
+                identity.append(badge, total);
+                body.append(identity, heading, summary, button);
+                card.appendChild(body);
+                column.appendChild(card);
+                container.appendChild(column);
+            });
+
+            var column = document.createElement("div");
+            var card = document.createElement("div");
+            var body = document.createElement("div");
+            var badge = document.createElement("span");
+            var heading = document.createElement("h2");
+            var summary = document.createElement("p");
+            var button = document.createElement("button");
+            column.className = "col-md-6 col-xl-4";
+            card.className = "card glass-card team-card h-100 p-3";
+            body.className = "card-body d-flex flex-column";
+            badge.className = "badge bg-info text-dark align-self-start mb-2";
+            badge.textContent = "Vlastní sestava";
+            heading.className = "card-title fw-bold h4";
+            heading.textContent = "PC konfigurátor";
+            summary.className = "card-text team-summary small flex-grow-1";
+            summary.textContent = "Vyber komponenty z katalogu, zkontroluj základní kompatibilitu, připrav kancelářské nebo ukázkové sestavy a ulož si vlastní konfigurace.";
+            button.className = "btn btn-outline-warning w-100 mt-3";
+            button.type = "button";
+            button.dataset.view = "builder";
+            button.textContent = "Otevřít konfigurátor →";
+            body.append(badge, heading, summary, button);
+            card.appendChild(body);
+            column.appendChild(card);
+            container.appendChild(column);
+        }
+
+        function createInterviewStoreLinks(name, alzaUrl) {
+            var query = encodeURIComponent(name);
+            var wrapper = document.createElement("div");
+            wrapper.className = "d-flex flex-wrap justify-content-center gap-1";
+            if (!alzaUrl) {
+                wrapper.textContent = "—";
+                return wrapper;
+            }
+            var stores = [
+                { label: "Alza.cz ↗", url: alzaUrl },
+                { label: "Datart ↗", url: "https://www.datart.cz/vyhledavani?query=" + query },
+                { label: "Planeo ↗", url: "https://www.planeo.cz/vyhledavani?query=" + query }
+            ];
+            stores.forEach(function (store) {
+                var link = document.createElement("a");
+                link.className = "btn btn-sm btn-outline-info";
+                link.href = store.url;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = store.label;
+                link.setAttribute("aria-label", "Vyhledat " + name + " v obchodě " + store.label.replace(" ↗", ""));
+                wrapper.appendChild(link);
+            });
+            return wrapper;
+        }
+
+        function openInterviewPriceComparison(name) {
+            window.open("https://www.heureka.cz/?h%5Bfraze%5D=" + encodeURIComponent(name), "_blank", "noopener,noreferrer");
+        }
+
+        function renderInterviewBuild(buildKey) {
+            var build = interviewBuilds[buildKey];
+            if (!build) return;
+            var total = interviewTotal(build.parts);
+            var difference = build.budget - total;
+            var differenceText = difference >= 0
+                ? "Rozdíl (rozpočet − celkem): " + formatInterviewPrice(difference)
+                : "Překročení rozpočtu: " + formatInterviewPrice(Math.abs(difference));
+
+            document.getElementById("detail-badge").textContent = build.pageBadge;
+            document.getElementById("detail-title").textContent = build.title;
+            document.getElementById("detail-total-badge").textContent = "Celkem: " + formatInterviewPrice(total);
+
+            var story = document.getElementById("detail-story");
+            story.replaceChildren();
+            [
+                ["Zákazník:", build.customer],
+                ["Situace a požadavky:", build.situation],
+                ["Rozpočet:", formatInterviewPrice(build.budget) + " • " + differenceText]
+            ].forEach(function (entry, index) {
+                var paragraph = document.createElement("p");
+                paragraph.className = index === 2 ? "mb-0 text-info" : "mb-2";
+                var label = document.createElement("strong");
+                label.textContent = entry[0] + " ";
+                paragraph.append(label, document.createTextNode(entry[1]));
+                story.appendChild(paragraph);
+            });
+
+            var warning = document.getElementById("detail-warning");
+            warning.textContent = build.warning || "";
+            warning.classList.toggle("d-none", !build.warning);
+
+            var quickSwitch = document.getElementById("quick-switch");
+            quickSwitch.replaceChildren();
+            Object.keys(interviewBuilds).forEach(function (key) {
+                var button = document.createElement("button");
+                button.className = "btn btn-sm " + (key === buildKey ? "btn-info text-dark fw-semibold" : "btn-outline-light");
+                button.type = "button";
+                button.dataset.view = key;
+                button.textContent = interviewBuilds[key].navLabel;
+                quickSwitch.appendChild(button);
+            });
+            var builderButton = document.createElement("button");
+            builderButton.className = "btn btn-sm btn-outline-warning";
+            builderButton.type = "button";
+            builderButton.dataset.view = "builder";
+            builderButton.textContent = "Otevřít konfigurátor";
+            quickSwitch.appendChild(builderButton);
+
+            var tableBody = document.getElementById("detail-table-body");
+            tableBody.replaceChildren();
+            build.parts.forEach(function (part) {
+                var row = document.createElement("tr");
+                var category = document.createElement("td");
+                var modelCell = document.createElement("td");
+                var model = document.createElement("button");
+                var info = document.createElement("td");
+                var price = document.createElement("td");
+                var source = document.createElement("td");
+                category.className = "fw-semibold";
+                category.textContent = part.part;
+                if (part.url) {
+                    model.type = "button";
+                    model.className = "detail-model";
+                    model.dataset.interviewPriceCompare = part.model;
+                    model.title = "Dvojklikem zobrazíš porovnání cen na Heurece";
+                    model.textContent = part.model;
+                    model.setAttribute("aria-label", part.model + ". Dvojklikem otevřeš porovnání cen.");
+                    modelCell.appendChild(model);
+                } else {
+                    var modelText = document.createElement("span");
+                    modelText.className = "detail-model";
+                    modelText.textContent = part.model;
+                    modelCell.appendChild(modelText);
+                }
+                info.className = "detail-parameters small";
+                info.textContent = part.info;
+                price.className = "text-end text-nowrap";
+                price.textContent = formatInterviewPrice(part.price);
+                source.className = "text-center";
+                source.appendChild(createInterviewStoreLinks(part.model, part.url));
+                row.append(category, modelCell, info, price, source);
+                tableBody.appendChild(row);
+            });
+
+            var totalRow = document.createElement("tr");
+            totalRow.className = "border-top border-warning fw-bold fs-5";
+            var totalLabel = document.createElement("td");
+            var totalValue = document.createElement("td");
+            var empty = document.createElement("td");
+            totalLabel.colSpan = 3;
+            totalLabel.textContent = "Celková cena sestavy";
+            totalValue.className = "text-end text-warning text-nowrap";
+            totalValue.textContent = formatInterviewPrice(total);
+            totalRow.append(totalLabel, totalValue, empty);
+            tableBody.appendChild(totalRow);
+        }
+
+        function showSection(view) {
+            var home = document.getElementById("section-home");
+            var detail = document.getElementById("section-detail");
+            var builder = document.getElementById("section-builder");
+            var activeNavId = view === "builder" ? "nav-configurator" : view === "home" ? "nav-home" : "nav-" + view;
+            var navItem = document.getElementById(activeNavId);
+            if (view !== "home" && view !== "builder" && !interviewBuilds[view]) return;
+
+            home.classList.toggle("d-none", view !== "home");
+            detail.classList.toggle("d-none", view === "home" || view === "builder");
+            builder.classList.toggle("d-none", view !== "builder");
+            document.querySelectorAll(".navbar-nav .nav-link").forEach(function (link) {
+                link.classList.toggle("active-view", link === navItem);
+            });
+            if (view !== "home" && view !== "builder") renderInterviewBuild(view);
+
+            var collapse = document.getElementById("mainNav");
+            if (window.bootstrap && collapse && collapse.classList.contains("show")) {
+                window.bootstrap.Collapse.getOrCreateInstance(collapse).hide();
+            }
+            if (window.history && window.history.replaceState) window.history.replaceState(null, "", "#" + view);
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        document.addEventListener("click", function (event) {
+            var target = event.target.closest("[data-view]");
+            if (!target) return;
+            event.preventDefault();
+            showSection(target.dataset.view);
+        });
+        document.getElementById("section-detail").addEventListener("dblclick", function (event) {
+            var model = event.target.closest("[data-interview-price-compare]");
+            if (model) openInterviewPriceComparison(model.dataset.interviewPriceCompare);
+        });
+        document.getElementById("section-detail").addEventListener("keydown", function (event) {
+            var model = event.target.closest("[data-interview-price-compare]");
+            if (model && (event.key === "Enter" || event.key === " ")) {
+                event.preventDefault();
+                openInterviewPriceComparison(model.dataset.interviewPriceCompare);
+            }
+        });
+        renderInterviewCards();
+        var initialView = window.location.hash.slice(1);
+        showSection(interviewBuilds[initialView] || initialView === "builder" ? initialView : "home");
+    </script>
+</body>
+</html>
+
+
